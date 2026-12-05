@@ -1,0 +1,413 @@
+{
+ "franceinfo": {
+  "etag": "\"88e23fdfe9e303ad5e83c8aec168ade2-gzip\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 28
+ },
+ "france24": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 24
+ },
+ "rfi": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 23
+ },
+ "20minutes": {
+  "etag": "W/\"06fabd3df12e8d551ae1fb999a522a8f\"",
+  "modifie": "Sat, 05 Dec 2026 10:07:50 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 27
+ },
+ "ouestfrance": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 10
+ },
+ "lacroix": {
+  "etag": "\"3faef12507e528f57e5d1b7f43c4f31b\"",
+  "modifie": "Sat, 05 Dec 2026 11:19:39 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 50
+ },
+ "lexpress": {
+  "etag": "W/\"f32b3-KM3+ElXkr4zPVI2MurRjnI1CyHg\"",
+  "modifie": "Sat, 05 Dec 2026 06:32:15 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 15
+ },
+ "leparisien": {
+  "etag": "W/\"8795-St1dQJqwdFQMGIbU3RptzVhfAnc\"",
+  "modifie": "Sat, 05 Dec 2026 11:24:22 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 100
+ },
+ "bfmtv": {
+  "etag": "W/\"XixDSX5BRG0vciLHxu/d7jmgdp4=\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 30
+ },
+ "lemonde": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 16
+ },
+ "lobs": {
+  "etag": "\"e1a9761f1608a3fb2f1438d7a03f8d64\"",
+  "modifie": "Sat, 05 Dec 2026 11:20:03 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 38
+ },
+ "liberation": {
+  "etag": "W/\"4d1d-TqFjC+plu8GciYNuRMrL/bpP/kw\"",
+  "modifie": "Sat, 05 Dec 2026 11:24:43 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 20
+ },
+ "humanite": {
+  "etag": "W/\"61c77c0a1340efc5741f379f2dba1e19\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 20
+ },
+ "mediapart": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 10
+ },
+ "reporterre": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 9
+ },
+ "altereco": {
+  "etag": "\"1796463182-gzip\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 5
+ },
+ "lepoint": {
+  "derniere_tentative": "2026-11-21T14:45:17Z",
+  "echecs": 1,
+  "erreur": "HTTP 403"
+ },
+ "lopinion": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 34
+ },
+ "lesechos": {
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 156,
+  "erreur": "HTTP 403"
+ },
+ "latribune": {
+  "etag": null,
+  "modifie": "Sat, 05 Dec 2026 11:26:09 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 20
+ },
+ "lefigaro": {
+  "etag": "W/\"8a2fc38b02a2945f84f5e05ac753875c\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 17
+ },
+ "lejdd": {
+  "etag": null,
+  "modifie": "Sat, 05 Dec 2026 10:45:03 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 33
+ },
+ "valeurs": {
+  "etag": null,
+  "modifie": "Sat, 05 Dec 2026 11:00:56 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 10
+ },
+ "europe1": {
+  "etag": null,
+  "modifie": "Sat, 05 Dec 2026 11:22:33 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 50
+ },
+ "bbc": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 27
+ },
+ "dw": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 24
+ },
+ "euronews": {
+  "etag": "\"5bc1b398c09f533e367c7167055a04f6-gzip\"",
+  "modifie": "Sat, 05 Dec 2026 11:00:51 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 50
+ },
+ "politico": {
+  "etag": "W/\"12a3cefad80d518064db6ef7250f1261\"",
+  "modifie": "Sat, 05 Dec 2026 11:20:16 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 10
+ },
+ "letemps": {
+  "etag": "W/\"21c9d5ba92fd7d84345c320df1e4197a\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 21
+ },
+ "lesoir": {
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 156,
+  "erreur": "HTTP 403"
+ },
+ "guardian": {
+  "etag": "W/\"hash289623076679257575\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 31
+ },
+ "nyt": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 26
+ },
+ "elpais": {
+  "etag": "W/\"52bc-Svr/IB8aJrcQfH4091Yp6GRY7Do\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 11
+ },
+ "spiegel": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 1
+ },
+ "ft": {
+  "etag": "W/\"2ff5-9Q5PSJOcCWMZxyjt2ZZ6n7s25BY\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 25
+ },
+ "economist": {
+  "etag": "W/\"92838de903fbc06f2d202a0de6d26eae\"",
+  "modifie": "Sat, 05 Dec 2026 11:11:57 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 6
+ },
+ "wsj": {
+  "etag": "W/\"cab9-ZAnY4OYo+OxBJIWMD7JSD3x0wnY\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 21
+ },
+ "telegraph": {
+  "etag": "\"ae5f360ae3e337415d59bb3310c28cbb\"",
+  "modifie": "Fri, 04 Dec 2026 12:10:14 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 7
+ },
+ "foxnews": {
+  "etag": "40bf0eefa1a01fbe91d96b63954ef6af",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 7
+ },
+ "aljazeera": {
+  "etag": "W/\"b0a3ecb84cff8fcc67600f1366cc9e14\"",
+  "modifie": "Sat, 05 Dec 2026 11:24:07 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 25
+ },
+ "jpost": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 19
+ },
+ "jeuneafrique": {
+  "etag": null,
+  "modifie": "Sat, 05 Dec 2026 11:21:30 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 21
+ },
+ "lemondeafrique": {
+  "etag": null,
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 7
+ },
+ "scmp": {
+  "etag": null,
+  "modifie": "Sat, 05 Dec 2026 11:24:24 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 50
+ },
+ "thehindu": {
+  "etag": null,
+  "modifie": "Sat, 05 Dec 2026 11:03:28 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 37
+ },
+ "elpaisamerica": {
+  "etag": "W/\"19110-zl+V31BDMvvvyfjdXFn/9+d/VCk\"",
+  "modifie": null,
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 81
+ },
+ "folha": {
+  "etag": "W/\"fb8ec8-1f44c-661df40248380\"",
+  "modifie": "Sat, 05 Dec 2026 09:02:22 GMT",
+  "derniere_tentative": "2026-12-05T11:26:11Z",
+  "echecs": 0,
+  "erreur": null,
+  "dernier_succes": "2026-12-05T11:26:11Z",
+  "derniers_articles": 22
+ }
+}
