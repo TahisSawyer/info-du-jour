@@ -1,0 +1,464 @@
+[
+ {
+  "date": "2026-11-21",
+  "liens": {
+   "non-partisan": 32,
+   "gauche": 19,
+   "centre-droit": 24,
+   "centre": 68,
+   "droite": 32,
+   "centre-gauche": 57,
+   "autre": 11
+  },
+  "bords": {
+   "centre": 111,
+   "gauche": 76,
+   "droite": 56
+  },
+  "total_liens": 243,
+  "diversite_moyenne": 0.865,
+  "part_couverture_partielle": 0.083,
+  "part_points_de_vue": 0.083,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-22",
+  "liens": {
+   "non-partisan": 34,
+   "gauche": 25,
+   "centre-droit": 23,
+   "centre": 62,
+   "droite": 38,
+   "centre-gauche": 57,
+   "autre": 17
+  },
+  "bords": {
+   "centre": 113,
+   "gauche": 82,
+   "droite": 61
+  },
+  "total_liens": 256,
+  "diversite_moyenne": 0.889,
+  "part_couverture_partielle": 0.097,
+  "part_points_de_vue": 0.065,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-23",
+  "liens": {
+   "centre": 68,
+   "centre-gauche": 40,
+   "droite": 25,
+   "gauche": 22,
+   "centre-droit": 26,
+   "non-partisan": 35,
+   "autre": 13
+  },
+  "bords": {
+   "centre": 116,
+   "gauche": 62,
+   "droite": 51
+  },
+  "total_liens": 229,
+  "diversite_moyenne": 0.889,
+  "part_couverture_partielle": 0.18,
+  "part_points_de_vue": 0.197,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-24",
+  "liens": {
+   "centre": 82,
+   "gauche": 35,
+   "droite": 47,
+   "non-partisan": 25,
+   "centre-gauche": 50,
+   "centre-droit": 26,
+   "autre": 12
+  },
+  "bords": {
+   "centre": 119,
+   "gauche": 85,
+   "droite": 73
+  },
+  "total_liens": 277,
+  "diversite_moyenne": 0.864,
+  "part_couverture_partielle": 0.016,
+  "part_points_de_vue": 0.339,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-25",
+  "liens": {
+   "centre": 84,
+   "centre-gauche": 63,
+   "droite": 44,
+   "non-partisan": 37,
+   "gauche": 25,
+   "centre-droit": 40,
+   "autre": 16
+  },
+  "bords": {
+   "centre": 137,
+   "gauche": 88,
+   "droite": 84
+  },
+  "total_liens": 309,
+  "diversite_moyenne": 0.823,
+  "part_couverture_partielle": 0.017,
+  "part_points_de_vue": 0.25,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-26",
+  "liens": {
+   "centre": 80,
+   "centre-gauche": 62,
+   "droite": 53,
+   "gauche": 30,
+   "centre-droit": 23,
+   "non-partisan": 40,
+   "autre": 16
+  },
+  "bords": {
+   "centre": 136,
+   "gauche": 92,
+   "droite": 76
+  },
+  "total_liens": 304,
+  "diversite_moyenne": 0.854,
+  "part_couverture_partielle": 0.017,
+  "part_points_de_vue": 0.033,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-27",
+  "liens": {
+   "centre": 76,
+   "gauche": 23,
+   "droite": 45,
+   "non-partisan": 45,
+   "centre-droit": 31,
+   "centre-gauche": 43,
+   "autre": 9
+  },
+  "bords": {
+   "centre": 130,
+   "gauche": 66,
+   "droite": 76
+  },
+  "total_liens": 272,
+  "diversite_moyenne": 0.856,
+  "part_couverture_partielle": 0.1,
+  "part_points_de_vue": 0.067,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-28",
+  "liens": {
+   "centre": 75,
+   "centre-gauche": 51,
+   "droite": 43,
+   "non-partisan": 33,
+   "gauche": 21,
+   "centre-droit": 33,
+   "autre": 20
+  },
+  "bords": {
+   "centre": 128,
+   "gauche": 72,
+   "droite": 76
+  },
+  "total_liens": 276,
+  "diversite_moyenne": 0.869,
+  "part_couverture_partielle": 0.032,
+  "part_points_de_vue": 0.032,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-29",
+  "liens": {
+   "non-partisan": 37,
+   "centre-gauche": 47,
+   "centre-droit": 27,
+   "centre": 73,
+   "gauche": 19,
+   "droite": 39,
+   "autre": 10
+  },
+  "bords": {
+   "centre": 120,
+   "gauche": 66,
+   "droite": 66
+  },
+  "total_liens": 252,
+  "diversite_moyenne": 0.859,
+  "part_couverture_partielle": 0.15,
+  "part_points_de_vue": 0.05,
+  "alertes": []
+ },
+ {
+  "date": "2026-11-30",
+  "liens": {
+   "centre": 68,
+   "gauche": 21,
+   "droite": 40,
+   "centre-gauche": 44,
+   "non-partisan": 41,
+   "centre-droit": 27,
+   "autre": 10
+  },
+  "bords": {
+   "centre": 119,
+   "gauche": 65,
+   "droite": 67
+  },
+  "total_liens": 251,
+  "diversite_moyenne": 0.858,
+  "part_couverture_partielle": 0.115,
+  "part_points_de_vue": 0.066,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-01",
+  "liens": {
+   "non-partisan": 36,
+   "gauche": 27,
+   "droite": 53,
+   "centre": 62,
+   "centre-gauche": 67,
+   "centre-droit": 36,
+   "autre": 18
+  },
+  "bords": {
+   "centre": 116,
+   "gauche": 94,
+   "droite": 89
+  },
+  "total_liens": 299,
+  "diversite_moyenne": 0.875,
+  "part_couverture_partielle": 0.016,
+  "part_points_de_vue": 0.0,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-02",
+  "liens": {
+   "centre": 79,
+   "gauche": 29,
+   "droite": 35,
+   "centre-gauche": 59,
+   "non-partisan": 38,
+   "centre-droit": 34,
+   "autre": 15
+  },
+  "bords": {
+   "centre": 132,
+   "gauche": 88,
+   "droite": 69
+  },
+  "total_liens": 289,
+  "diversite_moyenne": 0.856,
+  "part_couverture_partielle": 0.129,
+  "part_points_de_vue": 0.032,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-03",
+  "liens": {
+   "non-partisan": 41,
+   "centre-gauche": 62,
+   "droite": 38,
+   "centre": 81,
+   "gauche": 24,
+   "centre-droit": 29,
+   "autre": 6
+  },
+  "bords": {
+   "centre": 128,
+   "gauche": 86,
+   "droite": 67
+  },
+  "total_liens": 281,
+  "diversite_moyenne": 0.844,
+  "part_couverture_partielle": 0.133,
+  "part_points_de_vue": 0.033,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-04",
+  "liens": {
+   "centre": 77,
+   "centre-gauche": 56,
+   "droite": 30,
+   "non-partisan": 34,
+   "gauche": 16,
+   "centre-droit": 34,
+   "autre": 18
+  },
+  "bords": {
+   "centre": 129,
+   "gauche": 72,
+   "droite": 64
+  },
+  "total_liens": 265,
+  "diversite_moyenne": 0.857,
+  "part_couverture_partielle": 0.1,
+  "part_points_de_vue": 0.05,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-05",
+  "liens": {
+   "non-partisan": 34,
+   "gauche": 21,
+   "droite": 42,
+   "centre": 64,
+   "centre-gauche": 52,
+   "centre-droit": 27,
+   "autre": 21
+  },
+  "bords": {
+   "centre": 119,
+   "gauche": 73,
+   "droite": 69
+  },
+  "total_liens": 261,
+  "diversite_moyenne": 0.887,
+  "part_couverture_partielle": 0.082,
+  "part_points_de_vue": 0.033,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-06",
+  "liens": {
+   "non-partisan": 36,
+   "droite": 43,
+   "centre": 74,
+   "centre-droit": 31,
+   "centre-gauche": 50,
+   "gauche": 19,
+   "autre": 8
+  },
+  "bords": {
+   "centre": 118,
+   "droite": 74,
+   "gauche": 69
+  },
+  "total_liens": 261,
+  "diversite_moyenne": 0.863,
+  "part_couverture_partielle": 0.063,
+  "part_points_de_vue": 0.016,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-07",
+  "liens": {
+   "centre": 68,
+   "centre-gauche": 56,
+   "droite": 37,
+   "non-partisan": 38,
+   "centre-droit": 21,
+   "gauche": 25,
+   "autre": 13
+  },
+  "bords": {
+   "centre": 119,
+   "gauche": 81,
+   "droite": 58
+  },
+  "total_liens": 258,
+  "diversite_moyenne": 0.888,
+  "part_couverture_partielle": 0.131,
+  "part_points_de_vue": 0.066,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-08",
+  "liens": {
+   "centre": 62,
+   "gauche": 28,
+   "droite": 38,
+   "non-partisan": 46,
+   "centre-gauche": 50,
+   "centre-droit": 24,
+   "autre": 13
+  },
+  "bords": {
+   "centre": 121,
+   "gauche": 78,
+   "droite": 62
+  },
+  "total_liens": 261,
+  "diversite_moyenne": 0.863,
+  "part_couverture_partielle": 0.133,
+  "part_points_de_vue": 0.117,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-09",
+  "liens": {
+   "non-partisan": 37,
+   "centre-gauche": 60,
+   "droite": 41,
+   "centre": 73,
+   "gauche": 24,
+   "centre-droit": 33,
+   "autre": 18
+  },
+  "bords": {
+   "centre": 128,
+   "gauche": 84,
+   "droite": 74
+  },
+  "total_liens": 286,
+  "diversite_moyenne": 0.882,
+  "part_couverture_partielle": 0.047,
+  "part_points_de_vue": 0.047,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-10",
+  "liens": {
+   "non-partisan": 48,
+   "centre-gauche": 63,
+   "droite": 45,
+   "centre": 82,
+   "gauche": 30,
+   "centre-droit": 37,
+   "autre": 16
+  },
+  "bords": {
+   "centre": 146,
+   "gauche": 93,
+   "droite": 82
+  },
+  "total_liens": 321,
+  "diversite_moyenne": 0.839,
+  "part_couverture_partielle": 0.077,
+  "part_points_de_vue": 0.062,
+  "alertes": []
+ },
+ {
+  "date": "2026-12-11",
+  "liens": {
+   "centre": 67,
+   "gauche": 30,
+   "droite": 39,
+   "centre-droit": 24,
+   "non-partisan": 36,
+   "centre-gauche": 48,
+   "autre": 15
+  },
+  "bords": {
+   "centre": 118,
+   "gauche": 78,
+   "droite": 63
+  },
+  "total_liens": 259,
+  "diversite_moyenne": 0.896,
+  "part_couverture_partielle": 0.111,
+  "part_points_de_vue": 0.063,
+  "alertes": []
+ }
+]
