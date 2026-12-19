@@ -1,0 +1,2478 @@
+[
+ {
+  "le": "2026-12-19T18:33:43Z",
+  "etape": "collecte",
+  "articles_ajoutes": 39,
+  "articles_connus": 6469,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T17:56:24Z",
+  "etape": "collecte",
+  "articles_ajoutes": 33,
+  "articles_connus": 6513,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T17:31:00Z",
+  "etape": "publication",
+  "edition": "2026-12-19T1830",
+  "statut_ia": "complet",
+  "ia": 61,
+  "total": 61
+ },
+ {
+  "le": "2026-12-19T17:30:58Z",
+  "etape": "redaction-edition",
+  "appels": 9,
+  "rejets": 2,
+  "fournisseurs": {
+   "Gemini": 9
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 1,
+   "Gemini réponse illisible": 1
+  },
+  "reutilises": 50,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T17:28:22Z",
+  "etape": "collecte",
+  "articles_ajoutes": 27,
+  "articles_connus": 6556,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T17:06:18Z",
+  "etape": "publication",
+  "edition": "2026-12-19T1806",
+  "statut_ia": "complet",
+  "ia": 64,
+  "total": 64
+ },
+ {
+  "le": "2026-12-19T17:06:17Z",
+  "etape": "redaction-edition",
+  "appels": 9,
+  "rejets": 1,
+  "fournisseurs": {
+   "Gemini": 9
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 1,
+   "Gemini HTTP 503": 2
+  },
+  "reutilises": 54,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T17:03:13Z",
+  "etape": "collecte",
+  "articles_ajoutes": 49,
+  "articles_connus": 6623,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T16:33:52Z",
+  "etape": "redaction-preparation",
+  "appels": 7,
+  "rejets": 2,
+  "fournisseurs": {
+   "Gemini": 7
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 1
+  },
+  "reutilises": 47,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T16:32:16Z",
+  "etape": "collecte",
+  "articles_ajoutes": 42,
+  "articles_connus": 6664,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T16:03:34Z",
+  "etape": "redaction-preparation",
+  "appels": 7,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 7
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 2,
+   "Gemini HTTP 429": 1
+  },
+  "reutilises": 48,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T15:59:55Z",
+  "etape": "collecte",
+  "articles_ajoutes": 42,
+  "articles_connus": 6702,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T15:32:37Z",
+  "etape": "redaction-preparation",
+  "appels": 7,
+  "rejets": 1,
+  "fournisseurs": {
+   "Gemini": 7
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 2,
+   "Gemini HTTP 429": 1
+  },
+  "reutilises": 55,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T15:29:13Z",
+  "etape": "collecte",
+  "articles_ajoutes": 40,
+  "articles_connus": 6722,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T15:05:11Z",
+  "etape": "redaction-preparation",
+  "appels": 3,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 3
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 1
+  },
+  "reutilises": 56,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T15:02:07Z",
+  "etape": "collecte",
+  "articles_ajoutes": 50,
+  "articles_connus": 6761,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T14:40:36Z",
+  "etape": "redaction-preparation",
+  "appels": 9,
+  "rejets": 5,
+  "fournisseurs": {
+   "Gemini": 9
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 1
+  },
+  "reutilises": 48,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T14:35:59Z",
+  "etape": "collecte",
+  "articles_ajoutes": 38,
+  "articles_connus": 6769,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T14:09:54Z",
+  "etape": "redaction-preparation",
+  "appels": 3,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 3
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 1
+  },
+  "reutilises": 56,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T14:07:09Z",
+  "etape": "collecte",
+  "articles_ajoutes": 39,
+  "articles_connus": 6798,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T13:44:16Z",
+  "etape": "redaction-preparation",
+  "appels": 13,
+  "rejets": 7,
+  "fournisseurs": {
+   "Gemini": 13
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 1
+  },
+  "reutilises": 45,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T13:37:20Z",
+  "etape": "collecte",
+  "articles_ajoutes": 62,
+  "articles_connus": 6855,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T12:48:20Z",
+  "etape": "redaction-preparation",
+  "appels": 8,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 8
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 1
+  },
+  "reutilises": 49,
+  "rediges": 60,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T12:39:48Z",
+  "etape": "collecte",
+  "articles_ajoutes": 51,
+  "articles_connus": 6877,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T12:01:12Z",
+  "etape": "redaction-preparation",
+  "appels": 7,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 7
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 4
+  },
+  "reutilises": 50,
+  "rediges": 60,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T11:59:14Z",
+  "etape": "collecte",
+  "articles_ajoutes": 37,
+  "articles_connus": 6898,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir",
+   "ouestfrance",
+   "scmp"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T11:30:15Z",
+  "etape": "redaction-preparation",
+  "appels": 3,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 3
+  },
+  "reutilises": 52,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T11:29:02Z",
+  "etape": "collecte",
+  "articles_ajoutes": 46,
+  "articles_connus": 6927,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T11:02:23Z",
+  "etape": "redaction-preparation",
+  "appels": 7,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 7
+  },
+  "reutilises": 50,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T10:59:53Z",
+  "etape": "collecte",
+  "articles_ajoutes": 50,
+  "articles_connus": 6935,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T10:35:07Z",
+  "etape": "redaction-preparation",
+  "appels": 14,
+  "rejets": 8,
+  "fournisseurs": {
+   "Gemini": 14
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 3
+  },
+  "reutilises": 49,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T10:32:11Z",
+  "etape": "collecte",
+  "articles_ajoutes": 101,
+  "articles_connus": 6943,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T10:16:12Z",
+  "etape": "redaction-preparation",
+  "appels": 24,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 24
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 7,
+   "Gemini réponse illisible": 1
+  },
+  "reutilises": 6,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-19T10:04:32Z",
+  "etape": "collecte",
+  "articles_ajoutes": 68,
+  "articles_connus": 6961,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T09:10:44Z",
+  "etape": "collecte",
+  "articles_ajoutes": 57,
+  "articles_connus": 6967,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T08:36:36Z",
+  "etape": "collecte",
+  "articles_ajoutes": 85,
+  "articles_connus": 7016,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T07:44:35Z",
+  "etape": "collecte",
+  "articles_ajoutes": 78,
+  "articles_connus": 7050,
+  "flux_en_echec": [
+   "franceinfo",
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T06:46:40Z",
+  "etape": "collecte",
+  "articles_ajoutes": 60,
+  "articles_connus": 7039,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T06:03:26Z",
+  "etape": "collecte",
+  "articles_ajoutes": 75,
+  "articles_connus": 7139,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-19T05:10:34Z",
+  "etape": "collecte",
+  "articles_ajoutes": 268,
+  "articles_connus": 7435,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T20:31:39Z",
+  "etape": "collecte",
+  "articles_ajoutes": 80,
+  "articles_connus": 7233,
+  "flux_en_echec": [
+   "france24",
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T19:40:51Z",
+  "etape": "collecte",
+  "articles_ajoutes": 90,
+  "articles_connus": 7262,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T18:41:38Z",
+  "etape": "collecte",
+  "articles_ajoutes": 72,
+  "articles_connus": 7259,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T18:00:35Z",
+  "etape": "collecte",
+  "articles_ajoutes": 118,
+  "articles_connus": 7325,
+  "flux_en_echec": [
+   "france24",
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T17:29:14Z",
+  "etape": "publication",
+  "edition": "2026-12-18T1829",
+  "statut_ia": "complet",
+  "ia": 60,
+  "total": 60
+ },
+ {
+  "le": "2026-12-18T17:29:13Z",
+  "etape": "redaction-edition",
+  "appels": 22,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 10,
+   "OpenRouter": 12
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 2,
+   "Gemini HTTP 503": 4,
+   "OpenRouter HTTP 429": 6,
+   "OpenRouter réponse illisible": 4,
+   "OpenRouter HTTP 400": 2
+  },
+  "reutilises": 43,
+  "rediges": 60,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-18T17:08:05Z",
+  "etape": "collecte",
+  "articles_ajoutes": 150,
+  "articles_connus": 7316,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T16:17:32Z",
+  "etape": "redaction-preparation",
+  "appels": 16,
+  "rejets": 6,
+  "fournisseurs": {
+   "Gemini": 16
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 4
+  },
+  "reutilises": 37,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-18T16:09:22Z",
+  "etape": "collecte",
+  "articles_ajoutes": 123,
+  "articles_connus": 7308,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T15:19:49Z",
+  "etape": "redaction-preparation",
+  "appels": 10,
+  "rejets": 1,
+  "fournisseurs": {
+   "Gemini": 10
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 4
+  },
+  "reutilises": 43,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-18T15:15:37Z",
+  "etape": "collecte",
+  "articles_ajoutes": 110,
+  "articles_connus": 7308,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T14:25:30Z",
+  "etape": "redaction-preparation",
+  "appels": 13,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 13
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 4
+  },
+  "reutilises": 46,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-18T14:20:17Z",
+  "etape": "collecte",
+  "articles_ajoutes": 113,
+  "articles_connus": 7301,
+  "flux_en_echec": [
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T13:33:10Z",
+  "etape": "redaction-preparation",
+  "appels": 12,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 12
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 5
+  },
+  "reutilises": 49,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-18T13:30:09Z",
+  "etape": "collecte",
+  "articles_ajoutes": 104,
+  "articles_connus": 7336,
+  "flux_en_echec": [
+   "france24",
+   "lejdd",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T12:17:02Z",
+  "etape": "redaction-preparation",
+  "appels": 11,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 11
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 2
+  },
+  "reutilises": 43,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-18T12:12:09Z",
+  "etape": "collecte",
+  "articles_ajoutes": 87,
+  "articles_connus": 7301,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T11:38:31Z",
+  "etape": "redaction-preparation",
+  "appels": 9,
+  "rejets": 2,
+  "fournisseurs": {
+   "Gemini": 9
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 3
+  },
+  "reutilises": 46,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-18T11:36:11Z",
+  "etape": "collecte",
+  "articles_ajoutes": 132,
+  "articles_connus": 7346,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T10:55:36Z",
+  "etape": "redaction-preparation",
+  "appels": 28,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 28
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 11
+  },
+  "reutilises": 0,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-18T10:40:50Z",
+  "etape": "collecte",
+  "articles_ajoutes": 140,
+  "articles_connus": 7325,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T09:43:36Z",
+  "etape": "collecte",
+  "articles_ajoutes": 156,
+  "articles_connus": 7282,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T08:46:56Z",
+  "etape": "collecte",
+  "articles_ajoutes": 95,
+  "articles_connus": 7229,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T07:57:52Z",
+  "etape": "collecte",
+  "articles_ajoutes": 156,
+  "articles_connus": 7226,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T06:51:54Z",
+  "etape": "collecte",
+  "articles_ajoutes": 141,
+  "articles_connus": 7242,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-18T05:39:19Z",
+  "etape": "collecte",
+  "articles_ajoutes": 361,
+  "articles_connus": 7442,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T20:33:59Z",
+  "etape": "collecte",
+  "articles_ajoutes": 83,
+  "articles_connus": 7153,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T19:38:34Z",
+  "etape": "collecte",
+  "articles_ajoutes": 105,
+  "articles_connus": 7196,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T18:41:33Z",
+  "etape": "collecte",
+  "articles_ajoutes": 77,
+  "articles_connus": 7170,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T18:03:56Z",
+  "etape": "rattrapage",
+  "rattrapes": 2,
+  "restants": 0,
+  "appels": 4,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 4
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 1,
+   "Gemini HTTP 503": 1
+  }
+ },
+ {
+  "le": "2026-12-17T18:03:19Z",
+  "etape": "collecte",
+  "articles_ajoutes": 87,
+  "articles_connus": 7170,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T17:51:09Z",
+  "etape": "publication",
+  "edition": "2026-12-17T1851",
+  "statut_ia": "partiel",
+  "ia": 60,
+  "total": 62
+ },
+ {
+  "le": "2026-12-17T17:51:08Z",
+  "etape": "redaction-edition",
+  "appels": 26,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 14,
+   "OpenRouter": 12
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 1,
+   "Gemini HTTP 503": 4,
+   "Gemini réponse illisible": 1,
+   "OpenRouter réponse illisible": 4,
+   "OpenRouter HTTP 429": 6,
+   "OpenRouter HTTP 400": 2
+  },
+  "reutilises": 45,
+  "rediges": 60,
+  "sans_ia": 2
+ },
+ {
+  "le": "2026-12-17T17:30:38Z",
+  "etape": "collecte",
+  "articles_ajoutes": 142,
+  "articles_connus": 7225,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T16:49:22Z",
+  "etape": "redaction-preparation",
+  "appels": 17,
+  "rejets": 1,
+  "fournisseurs": {
+   "Gemini": 16,
+   "OpenRouter": 1
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 2,
+   "Gemini HTTP 503": 8
+  },
+  "reutilises": 38,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-17T16:38:41Z",
+  "etape": "collecte",
+  "articles_ajoutes": 186,
+  "articles_connus": 7227,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T15:42:07Z",
+  "etape": "redaction-preparation",
+  "appels": 11,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 11
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 5,
+   "Gemini HTTP 429": 1
+  },
+  "reutilises": 41,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-17T15:38:12Z",
+  "etape": "collecte",
+  "articles_ajoutes": 119,
+  "articles_connus": 7138,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T14:51:35Z",
+  "etape": "redaction-preparation",
+  "appels": 6,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 6
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 2
+  },
+  "reutilises": 48,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-17T14:45:33Z",
+  "etape": "collecte",
+  "articles_ajoutes": 146,
+  "articles_connus": 7104,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T13:55:36Z",
+  "etape": "redaction-preparation",
+  "appels": 6,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 6
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 1,
+   "Gemini réponse illisible": 1
+  },
+  "reutilises": 44,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-17T13:53:43Z",
+  "etape": "collecte",
+  "articles_ajoutes": 131,
+  "articles_connus": 7080,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T12:58:45Z",
+  "etape": "redaction-preparation",
+  "appels": 9,
+  "rejets": 3,
+  "fournisseurs": {
+   "Gemini": 9
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 1
+  },
+  "reutilises": 45,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-17T12:52:32Z",
+  "etape": "collecte",
+  "articles_ajoutes": 110,
+  "articles_connus": 7018,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T12:11:33Z",
+  "etape": "redaction-preparation",
+  "appels": 12,
+  "rejets": 8,
+  "fournisseurs": {
+   "Gemini": 12
+  },
+  "reutilises": 45,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-17T12:07:36Z",
+  "etape": "collecte",
+  "articles_ajoutes": 126,
+  "articles_connus": 7029,
+  "flux_en_echec": [
+   "france24",
+   "franceinfo",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T11:17:25Z",
+  "etape": "redaction-preparation",
+  "appels": 10,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 10
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 5
+  },
+  "reutilises": 47,
+  "rediges": 65,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-17T11:13:24Z",
+  "etape": "collecte",
+  "articles_ajoutes": 146,
+  "articles_connus": 7015,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T10:24:55Z",
+  "etape": "redaction-preparation",
+  "appels": 37,
+  "rejets": 10,
+  "fournisseurs": {
+   "Gemini": 37
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 14,
+   "Gemini réponse illisible": 1
+  },
+  "reutilises": 4,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-17T10:16:17Z",
+  "etape": "collecte",
+  "articles_ajoutes": 159,
+  "articles_connus": 7007,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T09:20:20Z",
+  "etape": "collecte",
+  "articles_ajoutes": 93,
+  "articles_connus": 6926,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T08:26:13Z",
+  "etape": "collecte",
+  "articles_ajoutes": 99,
+  "articles_connus": 6893,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T07:37:19Z",
+  "etape": "collecte",
+  "articles_ajoutes": 175,
+  "articles_connus": 6960,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T06:12:38Z",
+  "etape": "collecte",
+  "articles_ajoutes": 155,
+  "articles_connus": 6880,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-17T05:16:23Z",
+  "etape": "collecte",
+  "articles_ajoutes": 360,
+  "articles_connus": 7053,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T20:41:47Z",
+  "etape": "collecte",
+  "articles_ajoutes": 45,
+  "articles_connus": 6719,
+  "flux_en_echec": [
+   "france24",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T20:05:48Z",
+  "etape": "collecte",
+  "articles_ajoutes": 38,
+  "articles_connus": 6708,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T19:35:06Z",
+  "etape": "collecte",
+  "articles_ajoutes": 142,
+  "articles_connus": 6737,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T18:42:20Z",
+  "etape": "collecte",
+  "articles_ajoutes": 79,
+  "articles_connus": 6642,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T18:03:58Z",
+  "etape": "collecte",
+  "articles_ajoutes": 155,
+  "articles_connus": 6648,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T17:20:24Z",
+  "etape": "publication",
+  "edition": "2026-12-16T1820",
+  "statut_ia": "complet",
+  "ia": 62,
+  "total": 62
+ },
+ {
+  "le": "2026-12-16T17:20:23Z",
+  "etape": "redaction-edition",
+  "appels": 21,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 20,
+   "OpenRouter": 1
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 8,
+   "Gemini HTTP 429": 2
+  },
+  "reutilises": 42,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-16T17:14:42Z",
+  "etape": "collecte",
+  "articles_ajoutes": 124,
+  "articles_connus": 6572,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T16:37:11Z",
+  "etape": "redaction-preparation",
+  "appels": 7,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 7
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 2
+  },
+  "reutilises": 44,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-16T16:35:04Z",
+  "etape": "collecte",
+  "articles_ajoutes": 147,
+  "articles_connus": 6553,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T15:40:25Z",
+  "etape": "redaction-preparation",
+  "appels": 11,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 11
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 4
+  },
+  "reutilises": 48,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-16T15:38:16Z",
+  "etape": "collecte",
+  "articles_ajoutes": 146,
+  "articles_connus": 6491,
+  "flux_en_echec": [
+   "france24",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T14:53:29Z",
+  "etape": "redaction-preparation",
+  "appels": 9,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 9
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 4
+  },
+  "reutilises": 43,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-16T14:47:58Z",
+  "etape": "collecte",
+  "articles_ajoutes": 127,
+  "articles_connus": 6426,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T13:57:09Z",
+  "etape": "redaction-preparation",
+  "appels": 16,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 16
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 6
+  },
+  "reutilises": 38,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-16T13:53:23Z",
+  "etape": "collecte",
+  "articles_ajoutes": 124,
+  "articles_connus": 6376,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T12:52:35Z",
+  "etape": "redaction-preparation",
+  "appels": 6,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 6
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 2
+  },
+  "reutilises": 46,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-16T12:48:33Z",
+  "etape": "collecte",
+  "articles_ajoutes": 128,
+  "articles_connus": 6349,
+  "flux_en_echec": [
+   "france24",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T11:44:49Z",
+  "etape": "redaction-preparation",
+  "appels": 9,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 9
+  },
+  "reutilises": 41,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-16T11:42:06Z",
+  "etape": "collecte",
+  "articles_ajoutes": 129,
+  "articles_connus": 6320,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T10:55:19Z",
+  "etape": "redaction-preparation",
+  "appels": 33,
+  "rejets": 7,
+  "fournisseurs": {
+   "Gemini": 33
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 14
+  },
+  "reutilises": 4,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-16T10:46:24Z",
+  "etape": "collecte",
+  "articles_ajoutes": 126,
+  "articles_connus": 6265,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T09:49:08Z",
+  "etape": "collecte",
+  "articles_ajoutes": 147,
+  "articles_connus": 6236,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T08:53:23Z",
+  "etape": "collecte",
+  "articles_ajoutes": 108,
+  "articles_connus": 6153,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T07:55:02Z",
+  "etape": "collecte",
+  "articles_ajoutes": 127,
+  "articles_connus": 6142,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T06:51:10Z",
+  "etape": "collecte",
+  "articles_ajoutes": 149,
+  "articles_connus": 6133,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-16T05:39:45Z",
+  "etape": "collecte",
+  "articles_ajoutes": 438,
+  "articles_connus": 6313,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T20:17:13Z",
+  "etape": "collecte",
+  "articles_ajoutes": 162,
+  "articles_connus": 5965,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T18:45:16Z",
+  "etape": "collecte",
+  "articles_ajoutes": 171,
+  "articles_connus": 5885,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T17:33:29Z",
+  "etape": "publication",
+  "edition": "2026-12-15T1833",
+  "statut_ia": "complet",
+  "ia": 60,
+  "total": 60
+ },
+ {
+  "le": "2026-12-15T17:33:27Z",
+  "etape": "redaction-edition",
+  "appels": 15,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 15
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 7
+  },
+  "reutilises": 35,
+  "rediges": 60,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-15T17:28:24Z",
+  "etape": "collecte",
+  "articles_ajoutes": 193,
+  "articles_connus": 5840,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T16:09:03Z",
+  "etape": "redaction-preparation",
+  "appels": 17,
+  "rejets": 1,
+  "fournisseurs": {
+   "Gemini": 17
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 10
+  },
+  "reutilises": 39,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-15T16:05:32Z",
+  "etape": "collecte",
+  "articles_ajoutes": 221,
+  "articles_connus": 5811,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T14:33:53Z",
+  "etape": "redaction-preparation",
+  "appels": 16,
+  "rejets": 5,
+  "fournisseurs": {
+   "Gemini": 16
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 4
+  },
+  "reutilises": 27,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-15T14:22:35Z",
+  "etape": "collecte",
+  "articles_ajoutes": 234,
+  "articles_connus": 5722,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T12:32:03Z",
+  "etape": "redaction-preparation",
+  "appels": 13,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 13
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 3
+  },
+  "reutilises": 34,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-15T12:27:14Z",
+  "etape": "collecte",
+  "articles_ajoutes": 241,
+  "articles_connus": 5651,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T10:51:02Z",
+  "etape": "redaction-preparation",
+  "appels": 31,
+  "rejets": 12,
+  "fournisseurs": {
+   "Gemini": 31
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 8
+  },
+  "reutilises": 9,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-15T10:41:26Z",
+  "etape": "collecte",
+  "articles_ajoutes": 268,
+  "articles_connus": 5635,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T08:38:24Z",
+  "etape": "collecte",
+  "articles_ajoutes": 230,
+  "articles_connus": 5530,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-15T06:17:48Z",
+  "etape": "collecte",
+  "articles_ajoutes": 431,
+  "articles_connus": 5730,
+  "flux_en_echec": [
+   "franceinfo",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T20:17:27Z",
+  "etape": "collecte",
+  "articles_ajoutes": 125,
+  "articles_connus": 5413,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T18:57:37Z",
+  "etape": "collecte",
+  "articles_ajoutes": 201,
+  "articles_connus": 5471,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T17:37:55Z",
+  "etape": "publication",
+  "edition": "2026-12-14T1837",
+  "statut_ia": "complet",
+  "ia": 62,
+  "total": 62
+ },
+ {
+  "le": "2026-12-14T17:37:54Z",
+  "etape": "redaction-edition",
+  "appels": 15,
+  "rejets": 3,
+  "fournisseurs": {
+   "Gemini": 15
+  },
+  "erreurs": {
+   "Gemini HTTP 429": 1,
+   "Gemini HTTP 503": 2
+  },
+  "reutilises": 34,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-14T17:34:46Z",
+  "etape": "collecte",
+  "articles_ajoutes": 230,
+  "articles_connus": 5486,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T15:57:06Z",
+  "etape": "redaction-preparation",
+  "appels": 19,
+  "rejets": 2,
+  "fournisseurs": {
+   "Gemini": 19
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 8,
+   "Gemini HTTP 429": 1
+  },
+  "reutilises": 27,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-14T15:53:03Z",
+  "etape": "collecte",
+  "articles_ajoutes": 255,
+  "articles_connus": 5509,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T13:57:17Z",
+  "etape": "redaction-preparation",
+  "appels": 29,
+  "rejets": 10,
+  "fournisseurs": {
+   "Gemini": 29
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 10,
+   "Gemini HTTP 429": 1,
+   "Gemini réponse illisible": 1
+  },
+  "reutilises": 30,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-14T13:51:36Z",
+  "etape": "collecte",
+  "articles_ajoutes": 223,
+  "articles_connus": 5461,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T12:08:38Z",
+  "etape": "redaction-preparation",
+  "appels": 47,
+  "rejets": 20,
+  "fournisseurs": {
+   "Gemini": 47
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 15
+  },
+  "reutilises": 2,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-14T11:52:36Z",
+  "etape": "collecte",
+  "articles_ajoutes": 241,
+  "articles_connus": 5528,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T09:58:58Z",
+  "etape": "collecte",
+  "articles_ajoutes": 278,
+  "articles_connus": 5549,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T07:33:35Z",
+  "etape": "collecte",
+  "articles_ajoutes": 211,
+  "articles_connus": 5489,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-14T05:23:26Z",
+  "etape": "collecte",
+  "articles_ajoutes": 334,
+  "articles_connus": 5722,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T20:21:04Z",
+  "etape": "collecte",
+  "articles_ajoutes": 81,
+  "articles_connus": 5509,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T19:04:44Z",
+  "etape": "collecte",
+  "articles_ajoutes": 88,
+  "articles_connus": 5570,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T18:02:59Z",
+  "etape": "collecte",
+  "articles_ajoutes": 95,
+  "articles_connus": 5614,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T17:06:09Z",
+  "etape": "publication",
+  "edition": "2026-12-13T1806",
+  "statut_ia": "complet",
+  "ia": 62,
+  "total": 62
+ },
+ {
+  "le": "2026-12-13T17:06:08Z",
+  "etape": "redaction-edition",
+  "appels": 16,
+  "rejets": 2,
+  "fournisseurs": {
+   "Gemini": 16
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 5,
+   "Gemini HTTP 429": 1
+  },
+  "reutilises": 36,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-13T17:03:05Z",
+  "etape": "collecte",
+  "articles_ajoutes": 126,
+  "articles_connus": 5651,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T16:03:04Z",
+  "etape": "redaction-preparation",
+  "appels": 11,
+  "rejets": 1,
+  "fournisseurs": {
+   "Gemini": 11
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 5
+  },
+  "reutilises": 43,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-13T16:01:00Z",
+  "etape": "collecte",
+  "articles_ajoutes": 98,
+  "articles_connus": 5686,
+  "flux_en_echec": [
+   "france24",
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T15:06:16Z",
+  "etape": "redaction-preparation",
+  "appels": 10,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 10
+  },
+  "reutilises": 38,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-13T15:02:21Z",
+  "etape": "collecte",
+  "articles_ajoutes": 98,
+  "articles_connus": 5778,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T14:04:31Z",
+  "etape": "redaction-preparation",
+  "appels": 11,
+  "rejets": 6,
+  "fournisseurs": {
+   "Gemini": 11
+  },
+  "reutilises": 43,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-13T13:58:55Z",
+  "etape": "collecte",
+  "articles_ajoutes": 115,
+  "articles_connus": 5808,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T12:39:21Z",
+  "etape": "redaction-preparation",
+  "appels": 6,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 6
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 1
+  },
+  "reutilises": 41,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-13T12:35:46Z",
+  "etape": "collecte",
+  "articles_ajoutes": 111,
+  "articles_connus": 5811,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T11:31:58Z",
+  "etape": "redaction-preparation",
+  "appels": 28,
+  "rejets": 16,
+  "fournisseurs": {
+   "Gemini": 28
+  },
+  "reutilises": 3,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-13T11:16:11Z",
+  "etape": "collecte",
+  "articles_ajoutes": 132,
+  "articles_connus": 5952,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T09:43:33Z",
+  "etape": "collecte",
+  "articles_ajoutes": 200,
+  "articles_connus": 6006,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T07:53:58Z",
+  "etape": "collecte",
+  "articles_ajoutes": 203,
+  "articles_connus": 6100,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-13T05:40:25Z",
+  "etape": "collecte",
+  "articles_ajoutes": 290,
+  "articles_connus": 6266,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T20:20:46Z",
+  "etape": "collecte",
+  "articles_ajoutes": 73,
+  "articles_connus": 6093,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T19:02:32Z",
+  "etape": "collecte",
+  "articles_ajoutes": 84,
+  "articles_connus": 6183,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T17:59:55Z",
+  "etape": "collecte",
+  "articles_ajoutes": 73,
+  "articles_connus": 6245,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T17:05:29Z",
+  "etape": "publication",
+  "edition": "2026-12-12T1805",
+  "statut_ia": "complet",
+  "ia": 62,
+  "total": 62
+ },
+ {
+  "le": "2026-12-12T17:05:28Z",
+  "etape": "redaction-edition",
+  "appels": 8,
+  "rejets": 0,
+  "fournisseurs": {
+   "Gemini": 8
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 2
+  },
+  "reutilises": 45,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-12T17:02:50Z",
+  "etape": "collecte",
+  "articles_ajoutes": 98,
+  "articles_connus": 6305,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir",
+   "scmp"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T16:03:13Z",
+  "etape": "redaction-preparation",
+  "appels": 14,
+  "rejets": 7,
+  "fournisseurs": {
+   "Gemini": 14
+  },
+  "reutilises": 31,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-12T16:00:02Z",
+  "etape": "collecte",
+  "articles_ajoutes": 112,
+  "articles_connus": 6384,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T14:48:06Z",
+  "etape": "redaction-preparation",
+  "appels": 12,
+  "rejets": 6,
+  "fournisseurs": {
+   "Gemini": 12
+  },
+  "reutilises": 39,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-12T14:45:26Z",
+  "etape": "collecte",
+  "articles_ajoutes": 135,
+  "articles_connus": 6455,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T13:15:13Z",
+  "etape": "redaction-preparation",
+  "appels": 12,
+  "rejets": 6,
+  "fournisseurs": {
+   "Gemini": 12
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 1
+  },
+  "reutilises": 40,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-12T13:10:23Z",
+  "etape": "collecte",
+  "articles_ajoutes": 117,
+  "articles_connus": 6527,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T11:41:16Z",
+  "etape": "redaction-preparation",
+  "appels": 10,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 10
+  },
+  "reutilises": 37,
+  "rediges": 62,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-12T11:38:53Z",
+  "etape": "collecte",
+  "articles_ajoutes": 136,
+  "articles_connus": 6565,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T10:28:33Z",
+  "etape": "redaction-preparation",
+  "appels": 43,
+  "rejets": 22,
+  "fournisseurs": {
+   "Gemini": 43
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 8
+  },
+  "reutilises": 1,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-12T10:18:08Z",
+  "etape": "collecte",
+  "articles_ajoutes": 185,
+  "articles_connus": 6592,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T09:00:53Z",
+  "etape": "collecte",
+  "articles_ajoutes": 128,
+  "articles_connus": 6595,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T07:32:33Z",
+  "etape": "collecte",
+  "articles_ajoutes": 117,
+  "articles_connus": 6624,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-12T06:05:30Z",
+  "etape": "collecte",
+  "articles_ajoutes": 282,
+  "articles_connus": 6932,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-11T20:47:38Z",
+  "etape": "collecte",
+  "articles_ajoutes": 129,
+  "articles_connus": 6780,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-11T19:15:02Z",
+  "etape": "collecte",
+  "articles_ajoutes": 141,
+  "articles_connus": 6796,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-11T18:04:59Z",
+  "etape": "publication",
+  "edition": "2026-12-11T1904",
+  "statut_ia": "complet",
+  "ia": 63,
+  "total": 63
+ },
+ {
+  "le": "2026-12-11T18:04:58Z",
+  "etape": "redaction-edition",
+  "appels": 24,
+  "rejets": 8,
+  "fournisseurs": {
+   "Gemini": 24
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 8
+  },
+  "reutilises": 36,
+  "rediges": 63,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-11T17:59:27Z",
+  "etape": "collecte",
+  "articles_ajoutes": 195,
+  "articles_connus": 6919,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-11T16:37:17Z",
+  "etape": "redaction-preparation",
+  "appels": 19,
+  "rejets": 9,
+  "fournisseurs": {
+   "Gemini": 19
+  },
+  "erreurs": {
+   "Gemini réponse illisible": 1,
+   "Gemini HTTP 503": 2
+  },
+  "reutilises": 31,
+  "rediges": 65,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-11T16:31:57Z",
+  "etape": "collecte",
+  "articles_ajoutes": 217,
+  "articles_connus": 6981,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-11T14:52:15Z",
+  "etape": "redaction-preparation",
+  "appels": 18,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 18
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 6
+  },
+  "reutilises": 28,
+  "rediges": 64,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-11T14:48:30Z",
+  "etape": "collecte",
+  "articles_ajoutes": 236,
+  "articles_connus": 7028,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ },
+ {
+  "le": "2026-12-11T13:02:29Z",
+  "etape": "redaction-preparation",
+  "appels": 22,
+  "rejets": 4,
+  "fournisseurs": {
+   "Gemini": 22
+  },
+  "erreurs": {
+   "Gemini HTTP 503": 9
+  },
+  "reutilises": 24,
+  "rediges": 61,
+  "sans_ia": 0
+ },
+ {
+  "le": "2026-12-11T12:57:33Z",
+  "etape": "collecte",
+  "articles_ajoutes": 229,
+  "articles_connus": 6996,
+  "flux_en_echec": [
+   "lesechos",
+   "lesoir"
+  ],
+  "via_api": 0
+ }
+]
