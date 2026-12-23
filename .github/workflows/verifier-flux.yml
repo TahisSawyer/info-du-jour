@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "17 7 * * 1"
   workflow_dispatch:
+    inputs:
+      diagnostic:
+        description: "Diagnostic complet (flux candidats, lecture des articles, modèles d'IA)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,6 +26,15 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -q httpx feedparser pyyaml
+      - run: pip install -q httpx feedparser pyyaml trafilatura
       - name: Rapport
         run: python -m infodujour verifier-flux
+      - name: Diagnostic
+        if: inputs.diagnostic
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          INFODUJOUR_ETAT: ${{ github.workspace }}/etat
+        run: |
+          mkdir -p etat && git fetch --depth=1 origin etat && git archive FETCH_HEAD | tar -x -C etat
+          python -m infodujour diagnostic

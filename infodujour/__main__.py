@@ -10,6 +10,7 @@ Commandes :
   audio              génère l'édition audio (si activée)
   site               assemble le site à publier (--sortie _site)
   verifier-flux      teste chaque flux du catalogue et affiche un rapport
+  diagnostic         teste des flux candidats, la lecture des articles libres et les modèles d'IA
 """
 from __future__ import annotations
 
@@ -48,30 +49,6 @@ def _site(sortie: str) -> None:
     print(f"Site assemblé dans {dest}")
 
 
-def _message() -> None:
-    """Écrit dans GITHUB_OUTPUT le titre et le texte de la notification « édition disponible »."""
-    from datetime import date
-
-    e = stockage.lire_json("public/edition.json") or {}
-    if not e:
-        return
-    jours = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
-    mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
-            "novembre", "décembre"]
-    d = date.fromisoformat(e["date"])
-    titre = f"Bat News · {jours[d.weekday()]} {d.day} {mois[d.month - 1]}"
-    une = e["sujets"].get((e["tops"].get("france") or [""])[0], {}).get("titre", "")
-    ia = e.get("couverture_ia", {})
-    texte = f"Nouvelle édition disponible. À la une : {une}" if une else "Nouvelle édition disponible."
-    if ia and ia.get("ia") != ia.get("total"):
-        texte += f" (résumés IA : {ia.get('ia')}/{ia.get('total')})"
-    sortie = os.environ.get("GITHUB_OUTPUT")
-    if sortie:
-        with open(sortie, "a", encoding="utf-8") as f:
-            f.write(f"titre={titre}\ntexte={texte.replace(chr(10), ' ')}\n")
-    print(titre, "—", texte)
-
-
 def _verifier_flux() -> int:
     from .collecte import _lire_flux
     from .config import sources
@@ -99,6 +76,51 @@ def _verifier_flux() -> int:
     return 0
 
 
+def _diagnostic() -> int:
+    """Teste des flux candidats, la lecture des articles en accès libre et les modèles d'IA de la clé."""
+    from collections import Counter, defaultdict
+
+    import feedparser
+    import httpx
+
+    from .collecte import AGENT
+    from .config import reglages, sources
+    from .lecture import Lecteur
+
+    candidats = RACINE / "config" / "flux_candidats.txt"
+    with httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": AGENT}) as c:
+        for ligne in candidats.read_text(encoding="utf-8").splitlines() if candidats.exists() else []:
+            if not ligne.strip() or ligne.startswith("#"):
+                continue
+            try:
+                r = c.get(ligne.strip())
+                f = feedparser.parse(r.content)
+                e = f.entries[0] if f.entries else {}
+                print(f"FLUX {r.status_code} {len(f.entries):3} articles | {ligne.strip()} | {e.get('published', '')} | {e.get('title', '')[:70]}")
+            except Exception as exc:
+                print(f"FLUX ERREUR {type(exc).__name__} | {ligne.strip()}")
+        for f in reglages()["ia"]["fournisseurs"]:
+            cle = os.environ.get(f["cle_env"], "")
+            if cle:
+                r = c.get(f["url"].rsplit("/chat/completions", 1)[0] + "/models", headers={"Authorization": f"Bearer {cle}"})
+                ids = [m.get("id", "") for m in r.json().get("data", [])] if r.status_code == 200 else []
+                garde = [i for i in ids if i.endswith(":free")] if f.get("gratuit_seulement") else [i for i in ids if "flash" in i or "gemma" in i or "gemini-4" in i or "helium" in i]
+                print(f"MODELES {f['nom']} HTTP {r.status_code} : {garde}")
+    articles = sorted(stockage.charger_articles().values(), key=lambda a: a["publie_le"], reverse=True)
+    par = defaultdict(list)
+    for a in articles:
+        if len(par[a["source"]]) < 3:
+            par[a["source"]].append(a)
+    lecteur = Lecteur()
+    lecteur.lire([a for l in par.values() for a in l])
+    for s in sources():
+        if par.get(s.id):
+            l = par[s.id]
+            print(f"LECTURE {s.id:14} {[len(lecteur.textes[a['url']]) if a['url'] in lecteur.textes else lecteur.raisons.get(a['url']) for a in l]} chapo {[len(a['chapo']) for a in l]}")
+    print("BILAN", lecteur.bilan)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s : %(message)s")
     p = argparse.ArgumentParser(prog="infodujour")
@@ -119,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     st = sp.add_parser("site")
     st.add_argument("--sortie", default="_site")
     sp.add_parser("verifier-flux")
-    sp.add_parser("message")
+    sp.add_parser("diagnostic")
     a = p.parse_args(argv)
 
     if a.commande == "planifier":
@@ -171,8 +193,8 @@ def main(argv: list[str] | None = None) -> int:
         _site(a.sortie)
     elif a.commande == "verifier-flux":
         return _verifier_flux()
-    elif a.commande == "message":
-        _message()
+    elif a.commande == "diagnostic":
+        return _diagnostic()
     return 0
 
 
