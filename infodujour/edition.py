@@ -70,7 +70,7 @@ def _qualifier(sujets: list[dict], articles: list[dict], redacteur, deja: list[d
                 deja.append({"ids": set(s["article_ids"]), "tri": s["tri"], "v": 2, "le": stockage.iso(stockage.maintenant())})
     for s in candidats:
         if "tri" in s:
-            s["perimetre"] = s["tri"]["perimetre"] if s.get("indice_france", True) else "international"
+            s["perimetre"] = s["tri"]["perimetre"] if not s.get("etranger") else "international"
             s["rubrique"] = s["tri"]["rubrique"] or s["rubrique"]
             s["melange"] = s["tri"]["melange"]
     return sum(1 for s in candidats if "tri" in s)
@@ -95,32 +95,38 @@ def _affiner(articles: list[dict], vecteurs, moteur: str, groupes: list[list[int
         sujets = construire_sujets(articles, resultat)
         _qualifier(sujets, articles, redacteur, deja)
 
-    # 2. sujets retenus : tous qualifiés, sans doublon (deux tours au plus)
+    # 2. sujets retenus : tous qualifiés, sans doublon
     maxi, fusions = reglages()["regroupement"].get("distance_fusion", 0.6) if moteur == "fastembed" else 0.95, 0
     titres = _titres(articles)
-    for _ in range(3):
-        par_id = {s["id"]: s for s in sujets}
-        retenus = [par_id[i] for i in choisir(sujets)["priorite"]]
-        nouveaux = [s for s in retenus if "tri" not in s]
-        if nouveaux and redacteur is not None and _qualifier(nouveaux, articles, redacteur, deja, tous=True):
-            continue
-        if redacteur is None or fusions:
-            break
+
+    def retenus_qualifies() -> list[dict]:
+        for _ in range(3):  # qualifier un sujet peut changer la sélection : on recommence jusqu'à stabilité
+            par_id = {s["id"]: s for s in sujets}
+            retenus = [par_id[i] for i in choisir(sujets)["priorite"]]
+            nouveaux = [s for s in retenus if "tri" not in s]
+            if not nouveaux or redacteur is None or not _qualifier(nouveaux, articles, redacteur, deja, tous=True):
+                break
+        return retenus
+
+    retenus = retenus_qualifies()
+    if redacteur is not None:
+        paires = redacteur.doublons([_echantillon(s, titres, 4) for s in retenus])
         absorbes: dict[str, str] = {}
-        for a, b in redacteur.doublons([_echantillon(s, titres, 4) for s in retenus]):
+        for a, b in paires:
             garde, double = sorted((retenus[a], retenus[b]), key=lambda s: -s["score"])
             if garde["id"] in absorbes or double["id"] in absorbes or double["id"] in absorbes.values():
                 continue
             if proches(*[[position[i] for i in s["article_ids"]] for s in (garde, double)], vecteurs, maxi):
                 absorbes[double["id"]] = garde["id"]
-        if not absorbes:
-            break
-        fusions = len(absorbes)
-        groupes_finaux = {s["id"]: [position[i] for i in s["article_ids"]] for s in sujets}
-        for double, garde in absorbes.items():
-            groupes_finaux[garde] += groupes_finaux.pop(double)
-        sujets = construire_sujets(articles, list(groupes_finaux.values()))
-        _qualifier(sujets, articles, redacteur, deja)
+        log.info("Doublons signalés : %s, fusionnés : %s", len(paires), len(absorbes))
+        if absorbes:
+            fusions = len(absorbes)
+            groupes_finaux = {s["id"]: [position[i] for i in s["article_ids"]] for s in sujets}
+            for double, garde in absorbes.items():
+                groupes_finaux[garde] += groupes_finaux.pop(double)
+            sujets = construire_sujets(articles, list(groupes_finaux.values()))
+            _qualifier(sujets, articles, redacteur, deja)
+            retenus_qualifies()
     stockage.ecrire_json("tri.json", [{**d, "ids": sorted(d["ids"])} for d in deja][-900:], compact=True)
     log.info("Classement IA : %s sujets qualifiés, %s groupes divisés, %s doublons fusionnés",
              sum(1 for s in sujets if "tri" in s), divisions, fusions)
@@ -158,7 +164,7 @@ def regrouper_et_classer(mode: str = "edition", declenchement: str = "planifie",
         s = par_sujet[sid]
         s["sources"] = sources_du_sujet(s, par_article, cfg.get("sources_tops", 12) if sid in tops else cfg.get("sources_affichees", 8))
         s["source_unique"] = s["nb_medias"] == 1
-        for c in ("tri", "melange", "indice_france"):
+        for c in ("tri", "melange", "etranger"):
             s.pop(c, None)
         retenus[sid] = s
     suivi.rattacher(list(retenus.values()), date)
@@ -267,6 +273,16 @@ def _documenter(sujets: list[dict], echeance: float) -> None:
         log.info("Lecture d'articles libres : %s", lecteur.bilan)
 
 
+def _retrouver_extraits(sujets: list[dict]) -> None:
+    """Un sujet repris du cache n'a plus les textes longs de ses sources : on les relit dans les articles collectés,
+    pour que le relecteur juge sur les mêmes extraits que le rédacteur."""
+    textes = {a["url"]: a["chapo"] for a in stockage.charger_articles().values()}
+    for s in sujets:
+        for x in s["sources"]:
+            if not x.get("extrait") and textes.get(x["url"]):
+                x["extrait"] = textes[x["url"]]
+
+
 def rediger() -> dict:
     travail = stockage.lire_json(TRAVAIL)
     if not travail:
@@ -304,6 +320,7 @@ def rediger() -> dict:
     if cfg["ia"].get("relecture", True) and redacteur.fournisseurs and redacteur._temps_restant() > 150:
         neufs = [s for s in (sujets[i] for i in ids_tops) if s.get("statut_ia") == "ia" and not s.get("relecture")
                  and s.get("developpement") is not None]
+        _retrouver_extraits(neufs)
         marge = redacteur.echeance
         redacteur.echeance = marge - 90  # on garde du temps pour l'essentiel
         relus = redacteur.relire(neufs)

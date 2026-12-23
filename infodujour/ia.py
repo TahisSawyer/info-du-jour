@@ -504,6 +504,8 @@ class Redacteur:
                 self._erreur(f"{f.nom} sans réponse")
                 self.compteur.compter(f.nom, modele, "sature")
                 self._mettre_en_pause(f, modele, 240)
+                if f.secours:  # service de secours trop lent : on n'insiste pas pendant cette exécution
+                    f.epuise = True
                 raise ErreurIA("surcharge", str(exc))
             if statut == 429:
                 self._erreur(f"{f.nom} HTTP 429")
@@ -650,7 +652,7 @@ class Redacteur:
                         if e.nature == "delai":
                             self.dernier_motif = "delai"
                             raise
-                        if f.hors_service:
+                        if f.hors_service or f.epuise:
                             break
         self.dernier_motif = {"quota": "quota", "delai": "delai"}.get(derniere.nature, "indisponible")
         raise derniere

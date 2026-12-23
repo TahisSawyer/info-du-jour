@@ -17,7 +17,8 @@ _MOTS_FRANCE = ["france", "francais", "francaise", "francaises", "paris", "parle
                 "gouvernement francais", "premier ministre", "emmanuel macron", "rassemblement national", "lfi",
                 "insoumis", "presidentielle", "municipales", "gendarmerie", "gendarmes", "policiers", "assemblee nationale", "senat", "elysee", "matignon",
                 "conseil constitutionnel", "conseil d'etat", "prefecture", "prefet", "sncf", "ratp", "bercy",
-                "marseille", "lyon", "toulouse", "lille", "bordeaux", "nantes", "strasbourg", "outre-mer",
+                "marseille", "lyon", "toulouse", "lille", "bordeaux", "nantes", "strasbourg", "rennes", "nice", "montpellier",
+                "grenoble", "reims", "dijon", "rouen", "toulon", "sochaux", "la reunion", "mayotte", "normandie", "alsace", "outre-mer",
                 "nouvelle-caledonie", "guadeloupe", "martinique", "corse", "bretagne", "hexagone", "smic", "urssaf"]
 _MOTS_MONDE = ["union europeenne", "commission europeenne", "bruxelles", "parlement europeen", "onu", "otan",
                "etats-unis", "americain", "washington", "trump", "russie", "russe", "moscou", "poutine", "ukraine",
@@ -85,15 +86,18 @@ def _perimetre(articles: list[dict], medias: list[dict]) -> str:
     return "france" if score_fr > score_int else "international"
 
 
-def _indice_france(articles: list[dict], medias: list[dict]) -> bool:
-    """Au moins un signe concret que le sujet concerne la France (garde-fou du classement par IA)."""
+def _clairement_etranger(articles: list[dict], medias: list[dict]) -> bool:
+    """Garde-fou du classement par IA : aucun signe français et au moins un signe étranger explicite."""
     if all(m["region"] == "france" for m in medias):
-        return True
+        return False
+    etranger = False
     for a in articles:
         texte = normaliser_mots(a["titre"] + " " + a["chapo"])
         if any(contient_terme(texte, m) for m in _MOTS_FRANCE):
-            return True
-    return False
+            return False
+        jetons = _jetons(a)
+        etranger = etranger or any(contient_terme(texte, m) for m in _MOTS_MONDE) or any(_contient(jetons, c) for c in _CATS_MONDE)
+    return etranger
 
 
 def _rubrique(articles: list[dict]) -> str:
@@ -153,7 +157,7 @@ def construire_sujets(articles: list[dict], groupes: list[list[int]]) -> list[di
             "fraicheur": round(0.5 ** (age_h / demi_vie), 3),
             "reprise_ext": round(part_autre, 3),
             "perimetre": perimetre,
-            "indice_france": _indice_france(arts, medias),
+            "etranger": _clairement_etranger(arts, medias),
             "rubrique": _rubrique(arts),
             "debat": _debat(arts, bords),
             "opinion_seule": all(a.get("opinion") for a in arts),
