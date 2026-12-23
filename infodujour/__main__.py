@@ -79,6 +79,8 @@ def _verifier_flux() -> int:
 
 def _diagnostic() -> int:
     """Teste des flux candidats, la lecture des articles en accès libre et les modèles d'IA de la clé."""
+    import calendar
+    import time
     from collections import Counter, defaultdict
 
     import feedparser
@@ -97,7 +99,14 @@ def _diagnostic() -> int:
                 r = c.get(ligne.strip())
                 f = feedparser.parse(r.content)
                 e = f.entries[0] if f.entries else {}
-                print(f"FLUX {r.status_code} {len(f.entries):3} articles | {ligne.strip()} | {e.get('published', '')} | {e.get('title', '')[:70]}")
+                acces = ""
+                if f.entries:  # l'éditeur accepte-t-il la lecture du texte complet ?
+                    essai = Lecteur()
+                    liens = [x.get("link", "") for x in f.entries[:3] if x.get("link")]
+                    essai.lire([{"url": u, "source": ""} for u in liens])
+                    acces = " LISIBLE " + str([len(t) for t in essai.textes.values()]) if essai.textes else " refus : " + "; ".join(sorted(set(essai.raisons.values())))
+                recents = sum(1 for x in f.entries if (d := x.get("published_parsed") or x.get("updated_parsed")) and time.time() - calendar.timegm(d) < 7 * 86400)
+                print(f"FLUX {r.status_code} {len(f.entries):3} articles, {recents} sur 7 j | {ligne.strip()} |{acces} | {e.get('title', '')[:70]}")
             except Exception as exc:
                 print(f"FLUX ERREUR {type(exc).__name__} | {ligne.strip()}")
         for f in reglages()["ia"]["fournisseurs"]:
