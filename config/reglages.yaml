@@ -46,10 +46,13 @@ classement:
   angles_morts_max: 5
   angles_morts_medias_min: 4
 
-lecture:                         # texte complet des articles, pour les seules sources ouvertes de ces natures
-  natures: [universitaire, institutionnel]
+lecture:                         # texte complet des articles, pour les sources marquées « texte: true » (sources.yaml)
+  actif: true
   caracteres_max: 1800
-encyclopedie: {actif: true}      # encadrés « Pour comprendre » (Wikipédia)
+encyclopedie:                    # Wikipédia : encadrés « Pour comprendre » et rappels de contexte des Tops
+  actif: true
+  fiches_par_sujet: 2
+  caracteres_max: 1000
 
 ia:
   actif: true

@@ -143,6 +143,9 @@ Les fichiers de configuration se modifient directement sur GitHub (icône crayon
 
 Dans l'application, les **Réglages** permettent de réordonner ou masquer les rubriques, de choisir des mots-clés suivis et le thème. Ces réglages sont propres à chaque appareil.
 
+### Textes lus en entier et rappels de contexte
+L'IA travaille sur le titre et le chapô des articles. Elle lit le texte complet uniquement pour les sources marquées `texte: true` dans `config/sources.yaml` (institutions, organismes publics et scientifiques) ; le refus éventuel de l'éditeur est revérifié à chaque lecture. Pour les Tops, une ou deux introductions de fiches Wikipédia sont ajoutées comme rappel de contexte : elles sont citées dans les sources, mais ne comptent pas dans l'équilibre des sensibilités.
+
 ### Édition audio
 Une lecture de l'essentiel et des cinq premiers sujets de chaque Top est générée à chaque édition par synthèse vocale (Piper, gratuite, sans IA à quota). Elle est proposée sous « L'essentiel » de la page France. Pour la désactiver : `audio: actif: false` dans `config/reglages.yaml`.
 

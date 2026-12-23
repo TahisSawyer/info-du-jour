@@ -259,12 +259,9 @@ def _documenter(sujets: list[dict], echeance: float) -> None:
     from .config import sources_par_id
     from .lecture import Lecteur
 
-    natures = set((reglages().get("lecture", {}) or {}).get("natures", []))
-    if not natures:
-        return
     lecteur = Lecteur()
     vises = [x for s in sujets for x in s["sources"]
-             if getattr(sources_par_id().get(x["source_id"]), "nature", "") in natures and not x["opinion"]]
+             if getattr(sources_par_id().get(x["source_id"]), "texte", False) and not x["opinion"]]
     lecteur.lire(vises, echeance)
     for x in vises:
         if x["url"] in lecteur.textes:
@@ -311,7 +308,12 @@ def rediger() -> dict:
         _documenter(a_rediger["tops"] + a_rediger["rubriques"], time.time() + 60)
     except Exception as exc:  # enrichissement facultatif
         log.warning("Lecture des articles ignorée : %s", exc)
+    try:
+        encyclo.documenter(a_rediger["tops"], redacteur)
+    except Exception as exc:  # enrichissement facultatif
+        log.warning("Rappels de contexte ignorés : %s", exc)
     restants = redacteur.rediger(a_rediger["tops"], "tops")
+    encyclo.retirer_inutilisees(a_rediger["tops"])
     _memoriser_cache([sujets[i] for i in ordre], ids_tops)
     restants += redacteur.rediger(a_rediger["rubriques"], "rubriques")
     restants = _seconde_passe(redacteur, restants, ids_tops)
@@ -328,6 +330,7 @@ def rediger() -> dict:
             if s.get("relecture"):  # la version relue remplace celle du cache
                 s.pop("reutilise", None)
         redacteur.echeance = marge
+        encyclo.retirer_inutilisees(neufs)  # une correction peut ne plus citer une fiche
     try:
         encyclo.completer([sujets[i] for i in ordre if sujets[i].get("statut_ia") == "ia"])
     except Exception as exc:  # enrichissement facultatif
@@ -422,7 +425,8 @@ def _stats_pluralisme(edition: dict) -> dict:
     liens = Counter()
     for s in edition["sujets"].values():
         for src in s["sources"]:
-            liens[src["orientation"]] += 1
+            if not src.get("encyclopedie"):
+                liens[src["orientation"]] += 1
     total = sum(liens.values()) or 1
     bords = Counter()
     for o, n in liens.items():

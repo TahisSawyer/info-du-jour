@@ -256,7 +256,8 @@ dialog::backdrop { background: rgba(10, 15, 20, .45); }
 .essentiel li button:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .essentiel li button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 .ecoute { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ligne); font-size: .88rem; color: var(--encre-2); }
-.ecoute audio { margin-top: 6px; }
+.ecoute strong { display: block; color: var(--encre); font-size: .98rem; }
+.ecoute audio { margin-top: 8px; }
 
 /* ---------------------------------------------------------------- sujets : lecture et développement */
 .titre-liste { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }

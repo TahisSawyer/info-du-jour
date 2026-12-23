@@ -353,7 +353,8 @@ function teteEdition(perimetre = null) {
     ${ess && ess.points?.length ? `<section class="essentiel" aria-label="L'essentiel">
       <h2>L'essentiel ${perimetre === "france" ? "en France" : "à l'international"} ${ess.statut_ia === "ia" ? "" : `<span class="badge badge-sans-ia" title="Titres des principaux sujets, sans synthèse IA">⚠ Titres seuls</span>`}</h2>
       <ul>${ess.points.map((p, k) => `<li>${ids[k] ? `<button type="button" data-aller="${esc(ids[k])}">${avecRenvois(p, "", false)}</button>` : avecRenvois(p, "", false)}</li>`).join("")}</ul>
-      ${e.audio && perimetre === "france" ? `<div class="ecoute"><span>Écouter l'édition</span><audio controls preload="none" src="donnees/${esc(e.audio)}"></audio></div>` : ""}
+      ${e.audio && perimetre === "france" ? `<div class="ecoute"><strong>Écouter l'édition${e.audio_minutes ? ` (${e.audio_minutes} min)` : ""}</strong>
+        <span>L'essentiel, puis les 5 premiers sujets de France et de l'international, lus par une voix de synthèse.</span><audio controls preload="none" src="donnees/${esc(e.audio)}"></audio></div>` : ""}
     </section>` : ""}`;
 }
 
@@ -434,6 +435,7 @@ function pageSujet(id, cle) {
   if (!s) return `<p class="vide">Ce sujet n'existe pas dans l'édition affichée. <a href="#/">Retour</a></p>`;
   marquerLu(s);
   const parCle = Object.fromEntries(s.sources.map((x) => [x.cle, x]));
+  const nbArticles = s.sources.filter((x) => !x.encyclopedie).length;
   const refs = (liste) => (liste || []).map((c) => parCle[c] ? `<a class="ref" href="${lienSujet(s.id, c)}">${c} ${esc(parCle[c].media)}</a>` : "").join(" ");
   let pdv = "";
   if ((s.points_de_vue || []).length) {
@@ -453,8 +455,8 @@ function pageSujet(id, cle) {
         ${x.opinion ? `<span class="etiq">Tribune / opinion</span>` : ""}${x.reprise ? `<span class="etiq">Reprise de dépêche</span>` : ""}
         ${x.payant ? `<span class="etiq etiq-payant" title="Article souvent réservé aux abonnés">Abonnés</span>` : ""}${x.langue !== "fr" ? `<span class="etiq">${esc(x.langue.toUpperCase())}</span>` : ""}</span>
       <div><a class="titre-source" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.titre)}</a></div>
-      ${x.chapo ? `<div>${esc(x.chapo)}</div>` : ""}
-      <small>${ilYa(x.publie_le)}</small>
+      ${x.chapo ? `<div>${esc(x.encyclopedie && x.chapo.length > 300 ? x.chapo.slice(0, 300).replace(/\s\S*$/, "") + "…" : x.chapo)}</div>` : ""}
+      ${x.publie_le ? `<small>${ilYa(x.publie_le)}</small>` : ""}
     </li>`).join("");
   const infoIA = s.statut_ia === "ia"
     ? `Résumé rédigé par l'IA (${esc(s.ia_modele || "")}) à partir des extraits ci-dessous, puis vérifié automatiquement : sources citées, chiffres présents dans les extraits, neutralité du vocabulaire, équilibre des points de vue.${{
@@ -482,7 +484,7 @@ function pageSujet(id, cle) {
     ${pdv}
     ${blocNotions(s)}
     ${blocFil(s)}
-    <section class="bloc"><h2>Sources (${s.sources.length} article${s.sources.length > 1 ? "s" : ""}, ${s.nb_medias} média${s.nb_medias > 1 ? "s" : ""} sur le sujet)</h2><ul class="sources-liste">${sourcesHtml}</ul></section>
+    <section class="bloc"><h2>Sources (${nbArticles} article${nbArticles > 1 ? "s" : ""}, ${s.nb_medias} média${s.nb_medias > 1 ? "s" : ""} sur le sujet)</h2><ul class="sources-liste">${sourcesHtml}</ul></section>
     <p class="intro" style="font-size:.88rem">${infoIA}</p>
     <div class="actions-detail">
       ${signaler ? `<a class="bouton" href="${signaler}" target="_blank" rel="noopener">Signaler un biais</a>` : ""}
@@ -950,6 +952,12 @@ async function demarrer() {
     if (a.getAttribute("href") === (location.hash || "#/")) { versLAvant = false; window.scrollTo({ top: 0, behavior: "smooth" }); }
   });
   window.addEventListener("hashchange", () => { memoriserPosition(); afficher(); });
+  // titre affiché sur l'écran verrouillé pendant l'écoute
+  document.addEventListener("play", () => {
+    if (!("mediaSession" in navigator) || !etat.edition) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `Édition du ${dateLongue(etat.edition.date)}`, artist: "Bat News",
+      artwork: [{ src: "icones/icone-512.png", sizes: "512x512", type: "image/png" }] });
+  }, true);
   $("#btn-rafraichir").addEventListener("click", demanderRafraichissement);
   await afficher();
   document.querySelector(".marque").addEventListener("click", () => { etat.edition = etat.derniere; });

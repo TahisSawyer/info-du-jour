@@ -71,6 +71,8 @@ def generer() -> bool:
                            input=texte_a_lire(edition).encode("utf-8"), check=True, timeout=900)
             sortie = stockage.chemin("public", "audio", f"{edition.get('fichier') or edition['date']}.mp3")
             sortie.write_bytes(_mp3(wav))
+            with wave.open(str(wav), "rb") as w:
+                edition["audio_minutes"] = max(1, round(w.getnframes() / w.getframerate() / 60))
     except (subprocess.SubprocessError, OSError, ImportError, wave.Error) as exc:
         log.warning("Édition audio impossible : %s", exc)
         return False

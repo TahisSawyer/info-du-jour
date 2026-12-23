@@ -67,13 +67,14 @@ def resumer(sources: list[dict], max_phrases: int = 3, max_car: int = 650) -> st
 def par_bord(sources: list[dict], maxi: int = 3) -> dict:
     colonnes: dict[str, list[dict]] = {"gauche": [], "centre": [], "droite": []}
     for s in sources:
-        if len(colonnes[s["bord"]]) < maxi:
+        if s["bord"] in colonnes and len(colonnes[s["bord"]]) < maxi:
             colonnes[s["bord"]].append({"cle": s["cle"], "media": s["media"], "titre": s["titre"],
                                         "chapo": tronquer(s["chapo"], 220), "url": s["url"], "opinion": s["opinion"]})
     return colonnes
 
 
 def remplir_sans_ia(sujet: dict, motif: str) -> None:
+    sujet["sources"] = [s for s in sujet["sources"] if not s.get("encyclopedie")]
     sujet["titre"] = choisir_titre(list(sujet["sources"]))
     sujet["resume"] = resumer(sujet["sources"])
     sujet["controverse"] = bool(sujet.get("debat"))

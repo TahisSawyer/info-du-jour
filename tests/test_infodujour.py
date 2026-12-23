@@ -626,3 +626,33 @@ def test_lecture_respecte_les_refus(etat):
     l = Lecteur(httpx.Client(transport=httpx.MockTransport(gestion)))
     l.lire([{"url": f"https://{h}/a", "source": "x"} for h in ("refus.fr", "tdm.fr")] + [{"url": "https://www.lemonde.fr/a", "source": "lemonde"}])
     assert not l.textes and l.bilan["refus_editeur"] == 2 and l.bilan["abonnes"] == 1
+
+
+def test_fiches_wikipedia_pour_le_contexte(etat):
+    """Les fiches servent au contexte, sont citées comme des sources et ne comptent pas dans l'équilibre des sensibilités."""
+    from infodujour import encyclo
+    from infodujour.ia import SortieSujet, appliquer, entree_ia, valider
+
+    def gestion(req):
+        return httpx.Response(200, json={"query": {"normalized": [{"from": "cour des comptes", "to": "Cour des comptes"}],
+                                                   "pages": [{"title": "Cour des comptes", "extract": "La Cour des comptes est une juridiction financière créée en 1807. " * 4, "fullurl": "https://fr.wikipedia.org/x"},
+                                                             {"title": "Mercure", "pageprops": {"disambiguation": ""}, "extract": "x" * 300}]}})
+
+    class R:
+        def fiches_utiles(self, g):
+            return [["cour des comptes", "Mercure"] for _ in g]
+
+    src = {"cle": "S1", "bord": "gauche", "media": "Libération", "orientation": "gauche", "orientation_libelle": "Gauche", "titre": "La Cour des comptes critique Mercure",
+           "chapo": "Un rapport.", "url": "u", "opinion": False, "reprise": False, "langue": "fr", "publie_le": "2026-12-23T10:00:00Z"}
+    sujet = {"id": "s1", "titre": "T", "resume": "", "sources": [dict(src)]}
+    assert encyclo.documenter([sujet], R(), httpx.Client(transport=httpx.MockTransport(gestion))) == 1
+    assert entree_ia(sujet, "T1")["sources"][1]["type"] == "encyclopédie"
+    sortie = SortieSujet(id="T1", titre="Un rapport de la Cour des comptes", resume="La Cour des comptes publie un rapport critique [S1]. Elle a été créée en 1807 [S2].", limites="Une seule sensibilité.")
+    assert valider(sortie, sujet) == []
+    appliquer(sujet, sortie, "x", "y")
+    assert sujet["limites"]  # la fiche ne compte pas comme une autre sensibilité
+    encyclo.retirer_inutilisees([sujet])
+    assert len(sujet["sources"]) == 2
+    sujet["resume"] = "Sans la fiche [S1]."
+    encyclo.retirer_inutilisees([sujet])
+    assert len(sujet["sources"]) == 1

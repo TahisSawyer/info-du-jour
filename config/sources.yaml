@@ -9,13 +9,17 @@
 # payant : true si la plupart des articles sont réservés aux abonnés
 # region : france | europe | amerique-nord | amerique-latine | afrique | asie | moyen-orient | monde
 # actif : false pour désactiver une source sans la supprimer
+# texte : true pour les sources ouvertes dont l'IA peut lire les articles en entier. Le robots.txt du site est
+#         toujours vérifié avant chaque lecture : un éditeur qui refuse l'IA n'est jamais lu.
 # Les adresses de flux sont vérifiées par le workflow « Vérifier les flux » (onglet Actions).
 # 21/11/2026 : Le Point (erreur 403) et Marianne désactivés (ces sites refusent les lecteurs automatiques) ;
 # The Times of Israel remplacé par The Jerusalem Post (erreur 403).
 # 23/12/2026 : Franceinfo reclassé de « non partisan » à « gauche » à la demande du propriétaire de l'application ;
 # Les Échos et Le Soir désactivés (erreur 403 depuis un mois) ; CNews, Causeur et La Libre Belgique ajoutés pour
 # l'équilibre ; The Conversation, LCP, Public Sénat, Toute l'Europe, L'Équipe, Numerama et Sciences et Avenir
-# ajoutés pour mieux documenter les sujets.
+# ajoutés pour mieux documenter les sujets. Puis sept institutions et organismes publics ou scientifiques, lisibles en entier (texte: true). Ont été
+# écartés les think tanks et l'Élysée, qui défendent une position, et CNews et Causeur ne sont pas lus en entier : ils
+# l'autorisent, mais sans équivalent à gauche cela aurait déséquilibré les synthèses.
 
 sources:
   # ---------------------------------------------------------------- France
@@ -49,9 +53,23 @@ sources:
 
   # ------------------------------ Sources documentaires et spécialisées
   - {id: theconversation, nom: The Conversation, pays: FR, langue: fr, region: france, nature: universitaire, orientation: non-partisan, flux: "https://theconversation.com/fr/articles.atom"}
-  - {id: lcp, nom: LCP - Assemblée nationale, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://lcp.fr/rss.xml"}
-  - {id: publicsenat, nom: Public Sénat, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://www.publicsenat.fr/feed"}
+  - {id: lcp, texte: true, nom: LCP - Assemblée nationale, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://lcp.fr/rss.xml"}
+  - {id: publicsenat, texte: true, nom: Public Sénat, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://www.publicsenat.fr/feed"}
   - {id: touteleurope, nom: Toute l'Europe, pays: FR, langue: fr, region: europe, nature: institutionnel, orientation: non-partisan, flux: "https://www.touteleurope.eu/feed/"}
+  - {id: insee, texte: true, nom: Insee, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://www.insee.fr/fr/flux/1"}
+  - {id: drees, texte: true, nom: DREES (statistiques santé et social), domaine: drees.solidarites-sante.gouv.fr, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://drees.solidarites-sante.gouv.fr/rss.xml"}
+  - {id: cnil, texte: true, nom: CNIL, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://www.cnil.fr/fr/rss.xml"}
+  - {id: cnrs, texte: true, nom: CNRS Le Journal, pays: FR, langue: fr, region: france, nature: universitaire, orientation: non-partisan, flux: "https://lejournal.cnrs.fr/rss"}
+  - {id: bce, texte: true, nom: Banque centrale européenne, pays: EU, langue: en, region: europe, nature: institutionnel, orientation: non-partisan, flux: "https://www.ecb.europa.eu/rss/press.html"}
+  - {id: nasa, texte: true, nom: NASA, pays: US, langue: en, region: amerique-nord, nature: institutionnel, orientation: non-partisan, flux: "https://www.nasa.gov/news-release/feed/"}
+  - {id: reliefweb, texte: true, nom: ReliefWeb (ONU), pays: ONU, langue: en, region: monde, nature: institutionnel, orientation: non-partisan, flux: "https://reliefweb.int/updates/rss.xml"}
+  # médias dont le texte est ouvert, en attente d'accord : à activer ensemble, car plusieurs ont une ligne marquée
+  - {id: globalvoices, actif: false, texte: true, nom: Global Voices, pays: ONG, langue: en, region: monde, nature: independant, orientation: autre, flux: "https://globalvoices.org/feed/"}
+  - {id: mongabay, actif: false, texte: true, nom: Mongabay, pays: US, langue: en, region: monde, nature: specialise, orientation: non-partisan, flux: "https://news.mongabay.com/feed/"}
+  - {id: carbonbrief, actif: false, texte: true, nom: Carbon Brief, pays: GB, langue: en, region: europe, nature: specialise, orientation: non-partisan, flux: "https://www.carbonbrief.org/feed/"}
+  - {id: propublica, actif: false, texte: true, nom: ProPublica, pays: US, langue: en, region: amerique-nord, nature: independant, orientation: centre-gauche, flux: "https://www.propublica.org/feeds/propublica/main"}
+  - {id: vert, actif: false, texte: true, nom: Vert, pays: FR, langue: fr, region: france, nature: independant, orientation: gauche, flux: "https://vert.eco/feed"}
+  - {id: contrepoints, actif: false, texte: true, nom: Contrepoints, pays: FR, langue: fr, region: france, nature: independant, orientation: centre-droit, flux: "https://www.contrepoints.org/feed/"}
   - {id: lequipe, nom: L'Équipe, pays: FR, langue: fr, region: france, nature: specialise, orientation: non-partisan, flux: "https://dwh.lequipe.fr/api/edito/rss?path=/"}
   - {id: numerama, nom: Numerama, pays: FR, langue: fr, region: france, nature: specialise, orientation: non-partisan, flux: "https://www.numerama.com/feed/"}
   - {id: sciencesetavenir, nom: Sciences et Avenir, pays: FR, langue: fr, region: france, nature: specialise, orientation: non-partisan, flux: "https://www.sciencesetavenir.fr/rss.xml"}

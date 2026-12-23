@@ -49,6 +49,8 @@ Règles de fond :
 5. Les extraits marqués « tribune » sont des opinions : ne les utilise jamais pour les faits, seulement pour
    les points de vue. Une « reprise de dépêche » n'est pas une confirmation indépendante.
 6. Si un extrait ne parle pas du même événement que les autres, ignore-le.
+7. Les extraits de type « encyclopédie » servent uniquement au contexte (qui est qui, rappel historique, fonctionnement
+   d'une institution), avec leur référence. Ils peuvent être dépassés : ne les utilise jamais pour les faits du jour.
 
 Règles de forme, pour chaque sujet :
 - "titre" : factuel et précis (qui, quoi), 12 mots au plus, sans point d'exclamation ni question.
@@ -98,6 +100,12 @@ CONSIGNE_DOUBLONS = """Tu es documentaliste dans une agence de presse. Voici les
 avec quelques titres d'articles. Repère les sujets qui traitent du même événement ou de la même affaire et qui feraient
 double emploi pour un lecteur. Deux sujets seulement proches par le thème ou le pays ne sont pas des doublons.
 Réponds uniquement avec un objet JSON : {"paires": [["G2", "G9"], ...]} (liste vide s'il n'y en a pas)."""
+
+CONSIGNE_FICHES = """Tu es documentaliste dans une agence de presse. Pour chaque sujet d'actualité ci-dessous, donne le titre
+exact de 1 à 3 articles de Wikipédia en français qui éclairent son contexte : affaire ou conflit en cours, loi, institution,
+entreprise, personnalité peu connue du grand public. Choisis des articles précis, jamais un pays, une ville, une notion
+générale ni une personnalité que tout le monde connaît. Liste vide si rien n'est utile.
+Réponds uniquement avec un objet JSON contenant tous les identifiants : {"G1": ["Titre exact"], "G2": []}"""
 
 CONSIGNE_RELECTURE = """Tu es relecteur dans une agence de presse, chargé de la fiabilité et de la neutralité. Pour chaque
 sujet, compare la synthèse aux extraits des sources. Signale uniquement les problèmes réels et importants :
@@ -227,6 +235,10 @@ def _terme_connote(texte: str) -> str | None:
     return next((terme for terme in termes_connotes() if contient_terme(t, terme)), None)
 
 
+def _bords(sujet: dict) -> set[str]:
+    return {s["bord"] for s in sujet["sources"] if not s.get("encyclopedie")}
+
+
 def valider(sortie: SortieSujet, sujet: dict) -> list[str]:
     """Contrôles automatiques de conformité. Renvoie la liste des défauts (vide si conforme)."""
     defauts = []
@@ -251,7 +263,7 @@ def valider(sortie: SortieSujet, sujet: dict) -> list[str]:
         absents = nombres_absents(sortie.titre + " " + sortie.resume, corpus_nombres(sujet))
         if absents:
             defauts.append("chiffre absent des extraits : " + ", ".join(absents[:3]))
-    bords_presents = {s["bord"] for s in sujet["sources"]}
+    bords_presents = _bords(sujet)
     if sortie.controverse:
         if len(sortie.points_de_vue) < 2:
             defauts.append("controverse sans au moins deux points de vue")
@@ -266,7 +278,7 @@ def valider(sortie: SortieSujet, sujet: dict) -> list[str]:
                 for c in p.sources:
                     if c.strip() not in cles:
                         defauts.append(f"source inexistante citée : {c}")
-                    else:
+                    elif not cles[c.strip()].get("encyclopedie"):
                         bords_cites.add(cles[c.strip()]["bord"])
             # points de vue tous issus d'un même bord : accepté, mais les colonnes par bord seront ajoutées
             sujet["_completer_par_bord"] = len(bords_presents) >= 2 and len(bords_cites) < 2
@@ -317,7 +329,7 @@ def appliquer(sujet: dict, sortie: SortieSujet, fournisseur: str, modele: str) -
     sujet["points_de_vue"] = [{**p.model_dump(), "synthese": re.sub(r"\s*" + _REFS.pattern, "", p.synthese).strip()}
                               for p in sortie.points_de_vue] if sortie.controverse else []
     # une limite n'est signalée que si toutes les sources sont réellement du même bord
-    sujet["limites"] = sortie.limites.strip() if len({s["bord"] for s in sujet["sources"]}) == 1 else ""
+    sujet["limites"] = sortie.limites.strip() if len(_bords(sujet)) == 1 else ""
     sujet["evolution"] = sortie.evolution.strip() if sujet.get("precedent") else ""
     complements = nettoyer_complements(sortie, sujet)
     complements.pop("_retires")
@@ -354,7 +366,7 @@ def entree_ia(sujet: dict, cle_locale: str, niveau: str = "tops") -> dict:
             continue
         par_media[s["media"]] = par_media.get(s["media"], 0) + 1
         par_orientation[s["orientation"]] = par_orientation.get(s["orientation"], 0) + 1
-        nature = "tribune" if s["opinion"] else ("reprise de dépêche" if s["reprise"] else "article")
+        nature = "encyclopédie" if s.get("encyclopedie") else "tribune" if s["opinion"] else ("reprise de dépêche" if s["reprise"] else "article")
         extraits.append({"cle": s["cle"], "media": s["media"], "orientation": s["orientation_libelle"],
                          "type": nature, "langue": s["langue"], "publie": _date_courte(s.get("publie_le", "")),
                          "titre": s["titre"], "texte": s.get("extrait") or s["chapo"]})
@@ -780,6 +792,21 @@ class Redacteur:
                                        "rubrique": r.get("r") if r.get("r") in rubriques else None,
                                        "melange": r.get("m") is True}
         return resultat
+
+    def fiches_utiles(self, groupes: list[list[str]]) -> list[list[str]]:
+        """Titres d'articles Wikipédia utiles au contexte de chaque sujet (liste vide si l'IA n'a pas répondu)."""
+        vide: list[list[str]] = [[] for _ in groupes]
+        if not groupes or not self.actif or not self.disponible() or self._temps_restant() <= 0:
+            return vide
+        try:
+            reponse, _, _ = self.demander("tri", CONSIGNE_FICHES, json.dumps({f"G{k + 1}": t for k, t in enumerate(groupes)}, ensure_ascii=False))
+        except Exception as exc:  # enrichissement facultatif
+            log.info("Recherche de fiches impossible : %s", exc)
+            return vide
+        if not isinstance(reponse, dict):
+            return vide
+        return [[str(t).strip() for t in (reponse.get(f"G{k + 1}") or []) if isinstance(t, str) and 2 < len(t) < 120][:3]
+                if isinstance(reponse.get(f"G{k + 1}"), list) else [] for k in range(len(groupes))]
 
     def doublons(self, groupes: list[list[str]]) -> list[tuple[int, int]]:
         """Paires de sujets qui font double emploi dans une même édition (indices dans la liste)."""

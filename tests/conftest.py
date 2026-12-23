@@ -31,6 +31,8 @@ def fausse_ia(requete_json: dict, bords_par_cle=None) -> dict:
     if isinstance(donnees, dict) and "sujets" not in donnees:
         if "paires" in requete_json["messages"][0]["content"]:
             return {"paires": []}
+        if "Wikipédia" in requete_json["messages"][0]["content"] and all(k.startswith("G") for k in donnees):
+            return {k: [] for k in donnees}
         if all(k.startswith("G") for k in donnees):  # tri
             return {k: {"p": "I" if any("Example" in t for t in v) else "F", "r": "politique", "m": False} for k, v in donnees.items()}
         if all("extraits" in v for v in donnees.values()):  # relecture

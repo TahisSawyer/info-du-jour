@@ -40,6 +40,7 @@ class Source:
     payant: bool = False
     actif: bool = True
     domaine: str = ""
+    texte: bool = False  # source ouverte : le texte complet des articles peut être lu par l'IA
 
     @property
     def bord(self) -> str:
