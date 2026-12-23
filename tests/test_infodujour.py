@@ -657,3 +657,112 @@ def test_fiches_wikipedia_pour_le_contexte(etat):
     sujet["resume"] = "Sans la fiche [S1]."
     encyclo.retirer_inutilisees([sujet])
     assert len(sujet["sources"]) == 1
+
+
+def _edition_pour_recoupements(etat):
+    """Travail minimal : trois sujets en Top France, une rubrique de deux sujets et une réserve."""
+    from infodujour import stockage
+    from infodujour.classement import construire_sujets, sources_du_sujet
+
+    now = stockage.iso(stockage.maintenant())
+    medias = ["lemonde", "lefigaro", "liberation", "bfmtv"]
+    themes = ["Dates du scrutin présidentiel avancées", "Dates du scrutin présidentiel modifiées", "Ralliements autour de David Lisnard",
+              "Grève des transports parisiens", "Budget de la recherche publique", "Réforme des lycées professionnels"]
+    arts = [{"id": f"a{t}{k}", "url": f"https://x.fr/{t}{k}", "source": m, "titre": f"{themes[t]} selon {m}", "chapo": f"Un chapô sur le thème {t}. " * 3,
+             "publie_le": now, "categories": [], "opinion": False, "accroche": False, "langue": "fr"} for t in range(6) for k, m in enumerate(medias)]
+    stockage.ecrire_json("articles.json.gz", arts)
+    par_id = {a["id"]: a for a in arts}
+    sujets = construire_sujets(arts, [list(range(4 * t, 4 * t + 4)) for t in range(6)])
+    for t, s in enumerate(sujets):
+        s.update(score=1 - t / 10, perimetre="france", rubrique="politique", sources=sources_du_sujet(s, par_id, 8), titre=themes[t],
+                 resume=f"{themes[t]} : version initiale [S1]. Élection présidentielle, calendrier, annonce.", statut_ia="ia", developpement=[], suivi="nouveau")
+    ids = [s["id"] for s in sujets]
+    travail = {"sujets": {s["id"]: s for s in sujets[:5]}, "reserves": {ids[5]: sujets[5]},
+               "selection": {"tops": {"france": ids[:3], "international": []}, "rubriques": [{"id": "politique", "nom": "Politique", "sujets": ids[3:5]}],
+                             "angles_morts": [], "priorite": ids[:5]}}
+    return travail, ids
+
+
+class _RedacteurRecoupements:
+    fournisseurs = ["x"]
+
+    def __init__(self, paires, echec=()):
+        self.paires, self.echec, self.rediges, self.demandes = paires, echec, [], 0
+
+    def _temps_restant(self):
+        return 3600
+
+    def fiches_utiles(self, groupes):
+        return [[] for _ in groupes]
+
+    def recoupements(self, sujets):
+        self.demandes += 1
+        titres = [s["titre"] for s in sujets]
+        return [(titres.index(a), titres.index(b), n, p) for a, b, n, p in self.paires if a in titres and b in titres]
+
+    def rediger(self, sujets, niveau, corrections=None):
+        from infodujour.ia import entree_ia
+
+        echecs = []
+        for s in sujets:
+            self.rediges.append((s["id"], niveau, entree_ia(s, "T1", niveau).get("angle"), s["id"] in (corrections or {})))
+            if s["id"] in self.echec:
+                echecs.append(s)
+            else:
+                s.update(titre="Réécrit " + s["id"], resume="Nouvelle version [S1].", statut_ia="ia")
+        return echecs
+
+
+def test_doublon_apres_redaction_fusionne(etat):
+    from infodujour import recoupements
+
+    travail, ids = _edition_pour_recoupements(etat)
+    r = _RedacteurRecoupements([("Dates du scrutin présidentiel avancées", "Dates du scrutin présidentiel modifiées", "meme", "")])
+    bilan = recoupements.verifier(travail, r, [])
+    sel, sujets = travail["selection"], travail["sujets"]
+    assert bilan["fusions"] == 1 and ids[1] not in sujets
+    # le meilleur sujet des rubriques monte dans le Top, la réserve prend sa place : aucune case vide
+    assert sel["tops"]["france"] == [ids[0], ids[2], ids[3]]
+    assert sel["rubriques"][0]["sujets"] == [ids[4], ids[5]]
+    assert [sujets[i]["rang"] for i in sel["tops"]["france"]] == [1, 2, 3]
+    assert set(sel["priorite"]) == set(sujets)
+    assert {x["url"][-2] for x in sujets[ids[0]]["sources"]} == {"0", "1"}  # articles des deux sujets
+    assert {(i, n) for i, n, *_ in r.rediges} == {(ids[0], "tops"), (ids[3], "tops"), (ids[5], "rubriques")}
+    absorbe = sujets[ids[0]]["absorbe"]
+
+    # au passage suivant, la fusion déjà faite est reconnue sans nouvelle rédaction du sujet conservé
+    travail, ids = _edition_pour_recoupements(etat)
+    travail["sujets"][ids[0]]["absorbe"] = absorbe
+    r = _RedacteurRecoupements([])
+    recoupements.verifier(travail, r, [])
+    assert ids[1] not in travail["sujets"] and ids[0] not in [i for i, *_ in r.rediges]
+
+
+def test_doublon_echec_de_redaction(etat):
+    """Si l'IA échoue après la fusion, on garde le texte d'origine, les liens du doublon, et aucun sujet vide."""
+    from infodujour import recoupements
+
+    travail, ids = _edition_pour_recoupements(etat)
+    r = _RedacteurRecoupements([("Dates du scrutin présidentiel avancées", "Dates du scrutin présidentiel modifiées", "meme", "")], echec=[f"{i}" for i in ids])
+    recoupements.verifier(travail, r, [])
+    garde = travail["sujets"][ids[0]]
+    assert "version initiale" in garde["resume"] and len({x["cle"] for x in garde["sources"]}) == len(garde["sources"]) == 8
+    assert ids[5] not in travail["sujets"] and all(s["statut_ia"] == "ia" for s in travail["sujets"].values())
+    assert set(travail["selection"]["priorite"]) == set(travail["sujets"])
+
+
+def test_recoupement_recentre(etat):
+    from infodujour import recoupements
+
+    travail, ids = _edition_pour_recoupements(etat)
+    paire = ("Dates du scrutin présidentiel avancées", "Ralliements autour de David Lisnard", "recoupe", "Le maire de Cannes reçoit deux ralliements.")
+    r = _RedacteurRecoupements([paire])
+    bilan = recoupements.verifier(travail, r, [])
+    assert bilan == {"fusions": 0, "recentres": 1} and len(travail["sujets"]) == 5
+    (sid, niveau, angle, corrige), = r.rediges
+    assert (sid, niveau, corrige) == (ids[2], "tops", True) and "Le maire de Cannes" in angle
+    # un sujet proche mais sans fait commun n'est pas touché : trop peu de mots partagés
+    travail, ids = _edition_pour_recoupements(etat)
+    travail["sujets"][ids[3]]["resume"] = "Métros arrêtés mardi [S1]."
+    r = _RedacteurRecoupements([("Dates du scrutin présidentiel avancées", "Grève des transports parisiens", "meme", "")])
+    assert recoupements.verifier(travail, r, [])["fusions"] == 0

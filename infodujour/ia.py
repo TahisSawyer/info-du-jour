@@ -54,6 +54,9 @@ Règles de fond :
    Quand "rappels" liste de tels extraits, la partie « Le contexte » contient une à trois phrases qui en tirent ce qui aide
    le lecteur à comprendre le sujet et que les articles ne disent pas ; ignore l'extrait s'il est sans rapport.
 
+8. Un sujet qui porte "angle" le respecte strictement : titre, résumé et développement portent sur l'information propre
+   indiquée. Le fait déjà traité ailleurs n'apparaît pas dans le titre et n'est rappelé qu'en une demi-phrase, si c'est utile.
+
 Règles de forme, pour chaque sujet :
 - "titre" : factuel et précis (qui, quoi), 12 mots au plus, sans point d'exclamation ni question.
 - "resume" : 3 à 4 phrases, l'essentiel pour qui ne lira que cela.
@@ -102,6 +105,17 @@ CONSIGNE_DOUBLONS = """Tu es documentaliste dans une agence de presse. Voici les
 avec quelques titres d'articles. Repère les sujets qui traitent du même événement ou de la même affaire et qui feraient
 double emploi pour un lecteur. Deux sujets seulement proches par le thème ou le pays ne sont pas des doublons.
 Réponds uniquement avec un objet JSON : {"paires": [["G2", "G9"], ...]} (liste vide s'il n'y en a pas)."""
+
+CONSIGNE_RECOUPEMENTS = """Tu es rédacteur en chef dans une agence de presse. Voici les sujets rédigés pour une même édition, du
+plus au moins important. Repère les paires qui se répètent pour le lecteur, et classe-les :
+- "meme" : les deux sujets racontent le même événement ou la même affaire, un seul suffirait ;
+- "recoupe" : "a" et "b" ont chacun leur propre information, mais "b" reprend dans son titre ou en tête de son résumé le fait
+  qui est l'objet principal de "a". Résume alors dans "propre", en une phrase factuelle tirée du texte de "b", ce que "b"
+  apporte et que "a" ne dit pas.
+Ne signale jamais deux sujets seulement proches par le thème, le pays ou les personnes : deux informations différentes sur une
+même guerre, une même élection ou une même entreprise sont deux sujets. En cas de doute, ne signale rien.
+Réponds uniquement avec un objet JSON (liste vide s'il n'y a rien) :
+{"paires": [{"type": "meme", "a": "G2", "b": "G9", "propre": ""}, {"type": "recoupe", "a": "G4", "b": "G7", "propre": "..."}]}"""
 
 CONSIGNE_FICHES = """Tu es documentaliste dans une agence de presse. Pour chaque sujet d'actualité ci-dessous, donne le titre
 exact de 1 à 3 articles de Wikipédia en français qui éclairent son contexte : affaire ou conflit en cours, loi, institution,
@@ -324,7 +338,7 @@ VERSION_CONSIGNE = 2
 
 # champs rédigés par l'IA : mêmes champs dans le cache, la relecture et la reprise d'un résumé préparé
 CHAMPS_IA = ("titre", "resume", "controverse", "points_de_vue", "par_bord", "limites", "evolution", "ia_modele",
-             "developpement", "reperes", "inconnues", "notions", "relecture", "sources")
+             "developpement", "reperes", "inconnues", "notions", "relecture", "sources", "absorbe", "angle")
 
 
 def appliquer(sujet: dict, sortie: SortieSujet, fournisseur: str, modele: str) -> None:
@@ -378,6 +392,8 @@ def entree_ia(sujet: dict, cle_locale: str, niveau: str = "tops") -> dict:
     entree = {"id": cle_locale, "niveau": "complet" if niveau == "tops" else "developpe", "sources": extraits}
     if sujet.get("debat"):
         entree["debat_probable"] = True
+    if sujet.get("angle"):
+        entree["angle"] = sujet["angle"]
     rappels = [e["cle"] for e in extraits if e["type"] == "encyclopédie"]
     if rappels:
         entree["rappels"] = rappels
@@ -833,6 +849,29 @@ class Redacteur:
                 a, b = sorted(int(n[1]) - 1 for n in nombres)
                 if 0 <= a < b < len(groupes):
                     paires.append((a, b))
+        return paires
+
+    def recoupements(self, sujets: list[dict]) -> list[tuple[int, int, str, str]]:
+        """Sujets rédigés qui se répètent : (indice a, indice b, « meme » ou « recoupe », information propre à b)."""
+        if len(sujets) < 2 or not self.actif or not self.disponible() or self._temps_restant() <= 0:
+            return []
+        message = json.dumps({f"G{k + 1}": {"titre": s["titre"], "resume": re.sub(r"\s*" + _REFS.pattern, "", s["resume"])[:450]}
+                              for k, s in enumerate(sujets)}, ensure_ascii=False)
+        try:
+            reponse, _, _ = self.demander("tri", CONSIGNE_RECOUPEMENTS, message)
+        except Exception as exc:  # contrôle facultatif
+            log.info("Recherche de recoupements impossible : %s", exc)
+            return []
+        paires, vues = [], set()
+        for p in (reponse.get("paires") if isinstance(reponse, dict) else reponse) or []:
+            if not isinstance(p, dict) or p.get("type") not in ("meme", "recoupe"):
+                continue
+            nombres = [re.fullmatch(r"G(\d+)", str(p.get(c))) for c in ("a", "b")]
+            if all(nombres):
+                a, b = (int(n[1]) - 1 for n in nombres)
+                if a != b and 0 <= min(a, b) and max(a, b) < len(sujets) and frozenset((a, b)) not in vues:
+                    vues.add(frozenset((a, b)))
+                    paires.append((a, b, p["type"], str(p.get("propre") or "").strip()[:300]))
         return paires
 
     def relire(self, sujets: list[dict], taille: int = 3) -> int:

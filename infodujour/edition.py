@@ -1,13 +1,14 @@
 """Construction, rédaction, publication et rattrapage d'une édition."""
 from __future__ import annotations
 
+import copy
 import logging
 import re
 import time
 from collections import Counter
 from datetime import timedelta
 
-from . import encyclo, extraction, stockage, suivi
+from . import encyclo, extraction, recoupements, stockage, suivi
 from .classement import (construire_sujets, fenetre_articles, infos_source, selectionner, sources_du_sujet)
 from .config import BORD, ORIENTATIONS, LIBELLES_ORIENTATION, reglages, rubriques, sources
 from .ia import CHAMPS_IA, MOTIFS, VERSION_CONSIGNE, Redacteur
@@ -155,12 +156,13 @@ def regrouper_et_classer(mode: str = "edition", declenchement: str = "planifie",
             log.warning("Classement IA ignoré : %s", exc)
         redacteur.terminer()
     selection = selectionner(sujets, *tailles)
+    reserves = recoupements.reserves(sujets, selection)
     par_article = {a["id"]: a for a in articles}
     par_sujet = {s["id"]: s for s in sujets}
     cfg = reglages()["classement"]
     tops = set(selection["tops"]["france"] + selection["tops"]["international"])
     retenus = {}
-    for sid in selection["priorite"]:
+    for sid in selection["priorite"] + [s["id"] for s in reserves]:
         s = par_sujet[sid]
         s["sources"] = sources_du_sujet(s, par_article, cfg.get("sources_tops", 12) if sid in tops else cfg.get("sources_affichees", 8))
         s["source_unique"] = s["nb_medias"] == 1
@@ -173,10 +175,11 @@ def regrouper_et_classer(mode: str = "edition", declenchement: str = "planifie",
         "moteur": moteur, "nb_articles": len(articles), "nb_sujets": len(sujets),
         "medias_actifs": len({a["source"] for a in articles}),
         "repartition_articles": dict(Counter(infos_source(a["source"])["orientation"] for a in articles)),
-        "selection": selection, "sujets": retenus,
+        "selection": selection, "sujets": {i: retenus[i] for i in selection["priorite"]},
+        "reserves": {s["id"]: retenus[s["id"]] for s in reserves},  # prêts à remplacer un doublon
     }
     stockage.ecrire_json(TRAVAIL, travail, compact=True)
-    log.info("Regroupement : %s sujets, %s retenus (%s s, moteur %s)", len(sujets), len(retenus),
+    log.info("Regroupement : %s sujets, %s retenus (%s s, moteur %s)", len(sujets), len(selection["priorite"]),
              round(time.time() - debut), moteur)
     return travail
 
@@ -319,6 +322,17 @@ def rediger() -> dict:
     _memoriser_cache([sujets[i] for i in ordre], ids_tops)
     restants += redacteur.rediger(a_rediger["rubriques"], "rubriques")
     restants = _seconde_passe(redacteur, restants, ids_tops)
+    # sujets qui se répètent une fois rédigés : fusionnés ou recentrés, avant la relecture
+    avant = copy.deepcopy((sujets, sel))
+    doublons = {}
+    try:
+        doublons = recoupements.verifier(travail, redacteur, cache)
+    except Exception as exc:  # amélioration facultative : on revient à l'état précédent
+        log.warning("Seconde vérification des doublons ignorée : %s", exc)
+        travail["sujets"], travail["selection"] = avant
+    sujets, sel = travail["sujets"], travail["selection"]
+    ordre, ids_tops = sel["priorite"], sel["tops"]["france"] + sel["tops"]["international"]
+    restants = [sujets[s["id"]] for s in restants if s["id"] in sujets]
     # relecture des Tops nouvellement rédigés par un second modèle, s'il reste du temps
     relus = 0
     if cfg["ia"].get("relecture", True) and redacteur.fournisseurs and redacteur._temps_restant() > 150:
@@ -356,7 +370,7 @@ def rediger() -> dict:
                 semaine.generer(redacteur)
             except Exception as exc:  # contenu bonus : jamais bloquant
                 log.warning("Récapitulatif de la semaine ignoré : %s", exc)
-    travail["ia_bilan"] = {**redacteur.bilan, "reutilises": reutilises, "relus": relus,
+    travail["ia_bilan"] = {**redacteur.bilan, "reutilises": reutilises, "relus": relus, **doublons,
                            "rediges": sum(1 for i in ordre if sujets[i].get("statut_ia") == "ia")}
     redacteur.terminer()
     stockage.ecrire_json(TRAVAIL, travail, compact=True)
@@ -416,7 +430,7 @@ def _statut_edition(sujets: list[dict]) -> tuple[str, int, int]:
 
 
 def _public(s: dict) -> dict:
-    garde = {k: v for k, v in s.items() if not k.startswith("_") and k not in ("article_ids", "debat_probable")}
+    garde = {k: v for k, v in s.items() if not k.startswith("_") and k not in ("article_ids", "debat_probable", "absorbe", "angle")}
     garde["sources"] = [{k: v for k, v in x.items() if k != "extrait"} for x in s["sources"]]
     if s.get("precedent"):
         garde["precedent"] = {"date": s["precedent"]["date"], "titre": s["precedent"]["titre"]}

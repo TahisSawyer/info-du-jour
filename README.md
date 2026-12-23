@@ -111,7 +111,8 @@ Tous ces horaires se règlent dans `config/reglages.yaml`. Le changement d'heure
 1. **Tri** : elle vérifie si un sujet concerne la France ou l'international, choisit sa rubrique, repère les doublons et les groupes fourre-tout (redécoupés). L'ordre des sujets, lui, reste calculé.
 2. **Rédaction** : résumé, développement, repères, points de vue, à partir des seuls titres et chapôs des flux RSS.
 3. **Contrôles automatiques** : sources citées, chiffres réellement présents dans les extraits, vocabulaire connoté, équilibre des points de vue. Un passage non conforme est retiré ou redemandé.
-4. **Relecture** des Tops par un second modèle. Le résultat est indiqué en bas de chaque fiche.
+4. **Seconde vérification des doublons**, sur les textes rédigés : deux sujets identiques sont fusionnés et la place libérée revient au sujet suivant ; un sujet qui répète l'information principale d'un autre est recentré sur ce qui lui est propre.
+5. **Relecture** des Tops par un second modèle. Le résultat est indiqué en bas de chaque fiche.
 
 La page **Plus › Compteur d'IA** montre les appels utilisés et restants par modèle.
 
