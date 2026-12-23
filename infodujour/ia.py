@@ -414,7 +414,7 @@ class Redacteur:
                     gratuit_seulement=bool(f.get("gratuit_seulement", False)), sans_extra=set(f.get("sans_parametres", [])),
                     usages=list(f.get("usages", [])), secours=bool(f.get("secours", False)),
                     delai=float(f.get("delai_reponse_s", self.delai_reponse))))
-        self.client = httpx.Client(timeout=httpx.Timeout(50, connect=15))
+        self.client = httpx.Client(timeout=httpx.Timeout(40, connect=15))
         self.compteur = Compteur()
         self.bilan = {"appels": 0, "rejets": 0, "fournisseurs": {}}
         self.dernier_motif = "indisponible"
