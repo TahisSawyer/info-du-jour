@@ -111,8 +111,13 @@ def test_edition_avec_ia_par_lots(etat, monkeypatch):
     e = _pipeline(etat)
     total = e["couverture_ia"]["total"]
     assert e["statut_ia"] == "complet", [(s["titre"], s.get("motif_ia")) for s in e["sujets"].values()]
-    # 5 sujets par appel : beaucoup moins d'appels que de sujets (+1 pour l'essentiel)
-    assert len(appels) <= -(-total // 5) + 3  # + 2 appels pour l'essentiel (France, International)
+    # rédaction par lots de 2 ou 3, plus le tri, la relecture des Tops par trois et l'essentiel
+    n_tops = len(e["tops"]["france"] + e["tops"]["international"])
+    assert len(appels) <= n_tops // 2 + 2 + (total - n_tops) // 3 + 1 + n_tops // 3 + 1 + 2 + 3
+    s = e["sujets"][e["tops"]["france"][0]]
+    assert [p["titre"] for p in s["developpement"]] == ["Les faits"]  # la partie au chiffre inventé est retirée
+    assert s["reperes"] == [] and s["inconnues"] and s["relecture"]["statut"] == "conforme"
+    assert all("extrait" not in x for x in s["sources"])
     for p in ("france", "international"):
         assert e["essentiel"][p]["statut_ia"] == "ia"
         assert len(e["essentiel"][p]["points"]) == len(e["tops"][p][:5])
@@ -126,9 +131,9 @@ def test_quota_bascule_sur_gemini_puis_sans_ia(etat, monkeypatch):
 
     def comportement(requete, corps, n):
         if "mistral" in str(requete.url):
-            return httpx.Response(429, headers={"retry-after": "120"})
-        if n > 3:  # Gemini répond deux fois puis atteint son quota
-            return httpx.Response(429, headers={"retry-after": "120"})
+            return httpx.Response(429, text="Requests per day limit reached")
+        if n > 6:  # Gemini répond quelques fois puis atteint son quota du jour
+            return httpx.Response(429, json=[{"error": {"details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaValue": "20"}]}]}}])
         return None
 
     _brancher_fausse_ia(monkeypatch, comportement)
@@ -199,24 +204,69 @@ def test_validation_source_inventee():
 
 
 # ------------------------------------------------------------------ planification
+def _paris(h, m, jour=22):
+    return datetime(2026, 12, jour, h, m, tzinfo=PARIS)
+
+
+def _parue(etat, h, m, jour=22, moment="soir", **k):
+    from infodujour import stockage
+
+    stockage.ecrire_json("public/edition.json", {"date": f"2026-12-{jour}", "moment": moment, "genere_le": stockage.iso(_paris(h, m, jour)), **k})
+
+
 @pytest.mark.parametrize("heure,attendu", [
-    ((9, 7), {"collecte": True, "regroupement": False}),
-    ((15, 7), {"collecte": True, "mode": "preparation"}),
-    ((15, 36), {"collecte": True, "mode": "preparation"}),
-    ((16, 41), {"collecte": True, "mode": "preparation"}),
-    ((10, 50), {"collecte": True, "regroupement": False}),
-    ((17, 37), {"collecte": True, "mode": "preparation"}),
-    ((18, 7), {"collecte": True, "mode": "edition", "publication": True}),
-    ((11, 20), {"collecte": True, "mode": "preparation"}),
-    ((23, 7), {"collecte": False, "regroupement": False}),
+    ((3, 7), {"collecte": False, "mode": ""}),
+    ((6, 20), {"collecte": True, "mode": "preparation", "moment": "matin"}),
+    ((7, 40), {"mode": "edition", "moment": "matin", "publication": True}),
+    ((10, 50), {"mode": "edition", "moment": "matin"}),       # édition du matin en retard
+    ((11, 20), {"collecte": True, "mode": "preparation", "moment": "soir"}),
+    ((17, 37), {"mode": "preparation"}),
+    ((18, 7), {"mode": "edition", "moment": "soir", "publication": True}),
+    ((21, 44), {"mode": "edition", "moment": "soir", "publication": True}),   # panne du 22/12
+    ((23, 55), {"mode": "edition", "publication": True}),
 ])
 def test_planification(etat, heure, attendu):
     from infodujour.planif import decider
 
-    now = datetime(2026, 11, 16, *heure, tzinfo=PARIS)
-    d = decider("schedule", maintenant=now)
-    for k, v in attendu.items():
-        assert d[k] == v, (heure, d)
+    _parue(etat, 18, 30, jour=21)
+    for evenement, mode in (("schedule", ""), ("workflow_dispatch", "auto")):
+        d = decider(evenement, mode, maintenant=_paris(*heure))
+        for k, v in attendu.items():
+            assert d[k] == v, (heure, d)
+
+
+def test_une_seule_edition_du_soir(etat):
+    from infodujour.planif import decider
+
+    _parue(etat, 18, 6)
+    assert decider("schedule", maintenant=_paris(18, 27))["mode"] == ""
+    _parue(etat, 14, 0)  # un rafraîchissement manuel l'après-midi ne remplace pas l'édition du soir
+    assert decider("schedule", maintenant=_paris(18, 5))["mode"] == "edition"
+    _parue(etat, 7, 20, moment="matin")
+    assert decider("schedule", maintenant=_paris(9, 0))["mode"] == ""
+
+
+def test_passages_rapproches(etat):
+    from infodujour import stockage
+    from infodujour.planif import decider
+
+    _parue(etat, 7, 20, moment="matin")
+    stockage.ecrire_json("journal.json", [{"le": stockage.iso(_paris(14, 0)), "etape": "redaction-preparation"},
+                                          {"le": stockage.iso(_paris(13, 58)), "etape": "collecte"}])
+    d = decider("schedule", maintenant=_paris(14, 10))
+    assert not d["collecte"] and not d["mode"]
+    d = decider("schedule", maintenant=_paris(14, 30))
+    assert d["collecte"] and d["mode"] == ""
+    assert decider("schedule", maintenant=_paris(14, 55))["mode"] == "preparation"
+    assert decider("schedule", maintenant=_paris(18, 1))["mode"] == "edition"
+
+
+def test_rattrapage_le_soir(etat):
+    from infodujour.planif import decider
+
+    _parue(etat, 18, 20, statut_ia="partiel", sujets={"a": {"statut_ia": "en_attente"}})
+    assert decider("schedule", maintenant=_paris(19, 30))["rattrapage"]
+    assert not decider("schedule", maintenant=_paris(22, 45))["rattrapage"]
 
 
 def test_planification_heure_ete(etat):
@@ -377,3 +427,203 @@ def test_repli_sur_resume_prepare(etat):
     assert sujet["statut_ia"] == "ia" and sujet["resume_le"] == "2026-11-25T13:00:00Z"
     autre = {"article_ids": ["z1", "z2", "a1"]}
     assert not _reutiliser_approche(autre, cache)
+
+
+def test_double_eclairage_conserve_dans_le_cache(etat):
+    """Défaut du 23/12 : un résumé repris du cache perdait « Comment chaque bord en parle »."""
+    from infodujour.edition import _memoriser_cache, _reutiliser
+    from infodujour import stockage
+
+    bord = {"gauche": [{"media": "A"}], "centre": [], "droite": [{"media": "B"}]}
+    s = {"id": "s1", "article_ids": ["a1", "a2"], "statut_ia": "ia", "titre": "T", "resume": "R [S1].", "par_bord": bord,
+         "developpement": [{"titre": "Les faits", "texte": "x"}], "sources": [{"cle": "S1", "extrait": "long"}]}
+    _memoriser_cache([s], ["s1"])
+    cache = stockage.lire_json("cache_resumes.json")
+    assert "extrait" not in cache[0]["sources"][0]
+    neuf = {"id": "s2", "article_ids": ["a1", "a2"]}
+    assert _reutiliser(neuf, cache, "tops")
+    assert neuf["par_bord"] == bord and neuf["developpement"]
+
+
+def test_version_courte_non_reprise_dans_les_tops(etat):
+    from infodujour.edition import _reutiliser
+
+    cache = [{"article_ids": ["a1", "a2"], "niveau": "rubriques", "titre": "T", "resume": "R", "sources": [], "cree_le": "2026-12-23T10:00:00Z"}]
+    assert not _reutiliser({"article_ids": ["a1", "a2"]}, cache, "tops")
+    assert _reutiliser({"article_ids": ["a1", "a2"]}, cache, "rubriques")
+
+
+def test_chiffre_invente_refuse():
+    from infodujour.ia import SortieSujet, valider
+
+    sujet = {"sources": [{"cle": "S1", "bord": "centre", "titre": "75,000 people march, 1.2bn at stake", "chapo": "", "media": "BBC", "publie_le": "2026-12-21T10:00:00Z"}]}
+    bon = SortieSujet(id="T1", titre="Une marche réunit 75 000 personnes", resume="Le 21 décembre 2026, 75 000 personnes ont défilé [S1]. L'enjeu porte sur 1,2 milliard, selon la BBC [S1].")
+    assert valider(bon, sujet) == []
+    faux = SortieSujet(id="T1", titre="Une marche réunit 90 000 personnes", resume="Le 21 décembre 2026, 90 000 personnes ont défilé [S1]. L'enjeu porte sur une somme importante [S1].")
+    assert any("chiffre absent" in d for d in valider(faux, sujet))
+
+
+def test_sujets_oublies_redemandes_en_lot(etat, monkeypatch):
+    """L'IA ne renvoie parfois que le premier sujet du lot : les autres repartent dans un lot, pas un par un."""
+    monkeypatch.setenv("MISTRAL_API_KEY", "test")
+    for v in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    vus = {"n": 0}
+
+    def comportement(requete, corps, n):
+        d = fausse_ia(corps)
+        if "sujets" in d and len(d["sujets"]) > 1 and vus["n"] == 0:
+            vus["n"] = 1
+            d["sujets"] = d["sujets"][:1]
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(d)}}]})
+        return None
+
+    _brancher_fausse_ia(monkeypatch, comportement)
+    assert _pipeline(etat)["statut_ia"] == "complet"
+
+
+def test_compteur_et_quota_du_jour(etat, monkeypatch):
+    from infodujour import ia, stockage
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    for v in ("MISTRAL_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+
+    def comportement(requete, corps, n):
+        if requete.method == "GET":
+            return httpx.Response(200, json={"data": []})
+        if corps["model"] == "gemini-4-hydrogen":
+            return httpx.Response(429, json=[{"error": {"details": [{"violations": [{"quotaId": "RequestsPerDayPerProjectPerModel", "quotaValue": "20"}]}]}}])
+        if corps["model"] == "gemini-3.8-flash":
+            return httpx.Response(503)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{\"ok\": 1}"}}], "usage": {"prompt_tokens": 100, "completion_tokens": 20}})
+
+    def gestion(req):
+        return comportement(req, json.loads(req.content) if req.content else {}, 0)
+
+    r = ia.Redacteur()
+    r.client = httpx.Client(transport=httpx.MockTransport(gestion))
+    r.fournisseurs[0].intervalle = 0
+    reponse, nom, modele = r.demander("tops", "s", "c")
+    assert reponse == {"ok": 1} and modele == "gemini-3.6-flash"
+    r.terminer()
+    lignes = {m["modele"]: m for m in stockage.lire_json("public/compteur_ia.json")["fournisseurs"][0]["modeles"]}
+    assert lignes["gemini-4-hydrogen"]["epuise"] and lignes["gemini-4-hydrogen"]["quota"] == 20
+    assert lignes["gemini-3.8-flash"]["sature"] == 1 and lignes["gemini-3.6-flash"]["jetons"] == 120
+    # à l'exécution suivante du même jour, le modèle épuisé n'est plus sollicité
+    r2 = ia.Redacteur()
+    r2.client = r.client
+    assert "gemini-4-hydrogen" not in r2._candidats(r2.fournisseurs[0], "tops")
+
+
+def test_relecture_corrige(etat, monkeypatch):
+    from infodujour import ia
+
+    monkeypatch.setenv("MISTRAL_API_KEY", "test")
+    for v in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+
+    def comportement(requete, corps, n):
+        d = fausse_ia(corps)
+        if "T1" in d and "problemes" in d["T1"]:
+            d["T1"] = {"problemes": [{"type": "fait", "passage": "x", "explication": "absent des extraits"}]}
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(d)}}]})
+        return None
+
+    _brancher_fausse_ia(monkeypatch, comportement)
+    e = _pipeline(etat)
+    statuts = {s["relecture"]["statut"] for s in e["sujets"].values() if s.get("relecture")}
+    assert "corrige" in statuts and e["statut_ia"] == "complet"
+
+
+def test_fourre_tout_divise_et_doublons_fusionnes(etat):
+    import numpy as np
+
+    from infodujour.edition import _affiner
+    from infodujour.classement import construire_sujets
+    from infodujour import stockage
+
+    now = stockage.iso(stockage.maintenant())
+    medias = ["lemonde", "lefigaro", "bfmtv", "liberation", "lacroix", "europe1", "rfi", "20minutes"]
+    arts = [{"id": f"a{k}", "url": f"https://x.fr/{k}", "source": medias[k], "titre": f"Titre {k}", "chapo": "Un chapô.", "publie_le": now,
+             "categories": [], "opinion": False, "accroche": False, "langue": "fr"} for k in range(8)]
+    v = np.eye(4)[[0, 0, 0, 1, 1, 1, 2, 2]] + 0.0
+    groupes = [[0, 1], [2, 6], [3, 4, 5, 7]]
+    v[2], v[6] = np.eye(4)[0], np.eye(4)[0]
+
+    class FauxRedacteur:
+        fournisseurs = [1]
+        def trier(self, g, rubriques):
+            r = [{"perimetre": "france", "rubrique": "sport", "melange": len(t) == 4, "double": None} for t in g]
+            petits = [k for k, t in enumerate(g) if len(t) == 2]
+            if len(petits) >= 2 and len(g) == 3:
+                r[petits[1]]["double"] = petits[0]
+            return r
+
+    sujets = _affiner(arts, v, "fastembed", groupes, construire_sujets(arts, groupes), FauxRedacteur())
+    tailles = sorted(len(s["article_ids"]) for s in sujets)
+    assert tailles == [1, 3, 4]
+    assert all(s["perimetre"] == "france" and s["rubrique"] == "sport" for s in sujets if s["nb_medias"] >= 2)
+
+
+def test_semaine(etat, monkeypatch):
+    from datetime import date
+
+    from infodujour import semaine, stockage
+
+    for j in range(14, 21):
+        stockage.ecrire_json(f"public/editions/2026-12-{j}.json", {
+            "date": f"2026-12-{j}", "tops": {"france": ["s1"], "international": ["s2"]},
+            "sujets": {k: {"titre": f"Sujet {k} jour {j}", "resume": f"Résumé du {j} décembre [S1].", "nb_medias": 5, "piste": k} for k in ("s1", "s2")}})
+
+    class R:
+        def _identifiants(self, *a):
+            return {"T1": {"titre": "La semaine du sujet un", "synthese": "Le 14 décembre, le sujet commence. " * 4, "situation": "Le 20 décembre, il continue."}}, "m"
+
+    s = semaine.generer(R(), date(2026, 12, 20))
+    assert s["id"] == "2026-S51" and len(s["sujets"]) == 2 and len(s["sujets"][0]["jours"]) == 7
+    assert s["sujets"][0]["statut_ia"] == "ia" and s["sujets"][1]["statut_ia"] == "sans_ia"
+    assert (etat / "public" / "semaines" / "index.json").exists()
+
+
+def test_edition_matin_courte_et_archives(etat, monkeypatch):
+    for v in ("MISTRAL_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(v, raising=False)
+    from datetime import timedelta
+
+    from infodujour import edition, stockage
+    from infodujour.temps import heure_paris
+
+    subprocess.run([sys.executable, str(RACINE / "outils" / "demo.py")], check=True,
+                   env={**__import__("os").environ, "INFODUJOUR_ETAT": str(etat)})
+    veille = (heure_paris().date() - timedelta(days=1)).isoformat()
+    stockage.ecrire_json(f"public/editions/{veille}.json", {"sujets": {}})
+    for moment in ("matin", "soir"):
+        edition.regrouper_et_classer("edition", "planifie", moment)
+        edition.rediger()
+        e = edition.publier()
+        if moment == "matin":
+            assert all(len(r["sujets"]) <= 3 for r in e["rubriques"]) and e["fichier"].endswith("-matin")
+    index = stockage.lire_json("public/index.json")
+    assert [x["moment"] for x in index] == ["soir", "matin"]
+    assert len(stockage.lire_json("public/pluralisme.json")) == 1
+    assert set(stockage.lire_json("public/recherche.json")) == {x["fichier"] for x in index}
+
+
+def test_lecture_respecte_les_refus(etat):
+    from infodujour.lecture import Lecteur
+
+    page = "<html><body><article>" + "<p>Une phrase de texte assez longue pour être retenue par l'extraction.</p>" * 12 + "</article></body></html>"
+
+    def gestion(req):
+        hote = req.url.host
+        if req.url.path == "/robots.txt":
+            return httpx.Response(200, text={"refus.fr": "User-agent: Google-Extended\nDisallow: /\n", "tdm.fr": ""}.get(hote, "User-agent: *\nAllow: /\n"))
+        return httpx.Response(200, text=page, headers={"tdm-reservation": "1"} if hote == "tdm.fr" else {})
+
+    l = Lecteur(httpx.Client(transport=httpx.MockTransport(gestion)))
+    l.lire([{"url": f"https://{h}/a", "source": "x"} for h in ("refus.fr", "tdm.fr")] + [{"url": "https://www.lemonde.fr/a", "source": "lemonde"}])
+    assert not l.textes and l.bilan["refus_editeur"] == 2 and l.bilan["abonnes"] == 1

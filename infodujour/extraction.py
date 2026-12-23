@@ -78,6 +78,9 @@ def remplir_sans_ia(sujet: dict, motif: str) -> None:
     sujet["resume"] = resumer(sujet["sources"])
     sujet["controverse"] = bool(sujet.get("debat"))
     sujet["points_de_vue"] = []
+    for champ in ("developpement", "reperes", "inconnues", "notions"):
+        sujet[champ] = []
+    sujet.pop("relecture", None)
     sujet["par_bord"] = par_bord(sujet["sources"])
     sujet["evolution"] = ""
     sujet["limites"] = "Couverture limitée à une seule sensibilité." if len({s["bord"] for s in sujet["sources"]}) == 1 else ""

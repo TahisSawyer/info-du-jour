@@ -25,6 +25,27 @@ def regrouper(vecteurs: np.ndarray, moteur: str) -> list[list[int]]:
     return sorted(groupes.values(), key=len, reverse=True)
 
 
+def diviser(membres: list[int], vecteurs: np.ndarray, moteur: str) -> list[list[int]]:
+    """Redécoupe un groupe « fourre-tout » avec un seuil de ressemblance plus exigeant."""
+    if len(membres) < 3:
+        return [[i] for i in membres]
+    cfg = reglages()["regroupement"]
+    seuil = cfg.get("distance_division", 0.28) if moteur == "fastembed" else cfg["distance_tfidf"] * 0.85
+    etiquettes = AgglomerativeClustering(n_clusters=None, metric="cosine", linkage="average",
+                                         distance_threshold=seuil).fit_predict(vecteurs[membres])
+    groupes: dict[int, list[int]] = {}
+    for i, e in zip(membres, etiquettes):
+        groupes.setdefault(int(e), []).append(i)
+    return list(groupes.values())
+
+
+def proches(a: list[int], b: list[int], vecteurs: np.ndarray, maxi: float) -> bool:
+    """Vérifie que deux groupes jugés identiques par l'IA se ressemblent aussi d'après leurs vecteurs."""
+    ca, cb = vecteurs[a].mean(axis=0), vecteurs[b].mean(axis=0)
+    n = float(np.linalg.norm(ca) * np.linalg.norm(cb)) or 1.0
+    return 1 - float(ca @ cb) / n <= maxi
+
+
 class _Union:
     def __init__(self, n: int):
         self.p = list(range(n))

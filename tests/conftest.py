@@ -26,8 +26,13 @@ def etat(tmp_path, monkeypatch):
 
 def fausse_ia(requete_json: dict, bords_par_cle=None) -> dict:
     """Simule une IA conforme : résumé sourcé, points de vue équilibrés si plusieurs bords."""
-    contenu = requete_json["messages"][1]["content"].split("\n\nTa réponse précédente")[0]
+    contenu = requete_json["messages"][1]["content"].split("\n\nTa réponse précédente")[0].split("\n\nRappel")[0]
     donnees = json.loads(contenu)
+    if isinstance(donnees, dict) and "sujets" not in donnees:
+        if all(k.startswith("G") for k in donnees):  # tri
+            return {k: {"p": "I" if any("Example" in t for t in v) else "F", "r": "politique", "m": False, "d": ""} for k, v in donnees.items()}
+        if all("extraits" in v for v in donnees.values()):  # relecture
+            return {k: {"problemes": []} for k in donnees}
     if isinstance(donnees, list):  # essentiel
         return {"points": [f"Selon les médias, {d['titre'].lower()} : les faits sont détaillés dans le sujet." for d in donnees]}
     sortie = []
@@ -45,6 +50,10 @@ def fausse_ia(requete_json: dict, bords_par_cle=None) -> dict:
         if gauche and droite:
             pdv = [{"position": "Première position", "synthese": "Les partisans de cette position avancent un premier argument factuel rapporté.", "sources": gauche[:1]},
                    {"position": "Seconde position", "synthese": "Les tenants de l'autre position avancent un second argument factuel rapporté.", "sources": droite[:1]}]
-        sortie.append({"id": s["id"], "titre": titre, "resume": resume, "controverse": bool(pdv),
+        sortie.append({"id": s["id"], "titre": titre, "resume": resume,
+                       "developpement": [{"titre": "Les faits", "texte": f"Le premier article détaille les faits rapportés par les médias [{cles[0]}]. Un autre complète ce récit [{cles[-1]}]."},
+                                         {"titre": "Inventé", "texte": f"Un bilan de 98765 personnes est avancé sans figurer dans les extraits [{cles[0]}]."}],
+                       "reperes": [{"valeur": "98 765", "libelle": "chiffre inventé", "sources": [cles[0]]}],
+                       "inconnues": ["La date de la prochaine étape n'est pas connue."], "notions": [], "controverse": bool(pdv),
                        "points_de_vue": pdv, "limites": "", "evolution": ""})
     return {"sujets": sortie}

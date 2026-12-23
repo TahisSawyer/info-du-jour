@@ -5,16 +5,21 @@
 # Les orientations sont INDICATIVES : elles résument une ligne éditoriale générale,
 # pas chaque article. Modifiez-les librement (toute modification est datée dans l'historique Git).
 # nature : generaliste | economique | service-public | independant | regional | magazine | radio-tv
+#          | specialise (sport, sciences, numérique) | universitaire | institutionnel
 # payant : true si la plupart des articles sont réservés aux abonnés
 # region : france | europe | amerique-nord | amerique-latine | afrique | asie | moyen-orient | monde
 # actif : false pour désactiver une source sans la supprimer
 # Les adresses de flux sont vérifiées par le workflow « Vérifier les flux » (onglet Actions).
 # 21/11/2026 : Le Point (erreur 403) et Marianne désactivés (ces sites refusent les lecteurs automatiques) ;
 # The Times of Israel remplacé par The Jerusalem Post (erreur 403).
+# 23/12/2026 : Franceinfo reclassé de « non partisan » à « gauche » à la demande du propriétaire de l'application ;
+# Les Échos et Le Soir désactivés (erreur 403 depuis un mois) ; CNews, Causeur et La Libre Belgique ajoutés pour
+# l'équilibre ; The Conversation, LCP, Public Sénat, Toute l'Europe, L'Équipe, Numerama et Sciences et Avenir
+# ajoutés pour mieux documenter les sujets.
 
 sources:
   # ---------------------------------------------------------------- France
-  - {id: franceinfo, nom: Franceinfo, pays: FR, langue: fr, region: france, nature: service-public, orientation: non-partisan, flux: "https://www.francetvinfo.fr/titres.rss"}
+  - {id: franceinfo, nom: Franceinfo, pays: FR, langue: fr, region: france, nature: service-public, orientation: gauche, flux: "https://www.francetvinfo.fr/titres.rss"}
   - {id: france24, nom: France 24, pays: FR, langue: fr, region: france, nature: service-public, orientation: non-partisan, flux: "https://www.france24.com/fr/rss"}
   - {id: rfi, nom: RFI, pays: FR, langue: fr, region: france, nature: service-public, orientation: non-partisan, flux: "https://www.rfi.fr/fr/rss"}
   - {id: 20minutes, nom: 20 Minutes, pays: FR, langue: fr, region: france, nature: generaliste, orientation: centre, flux: "https://www.20minutes.fr/feeds/rss-une.xml"}
@@ -33,12 +38,23 @@ sources:
   - {id: altereco, nom: Alternatives Économiques, pays: FR, langue: fr, region: france, nature: economique, orientation: gauche, payant: true, flux: "https://www.alternatives-economiques.fr/rss.xml"}
   - {id: lepoint, actif: false, nom: Le Point, pays: FR, langue: fr, region: france, nature: magazine, orientation: centre-droit, payant: true, flux: "https://www.lepoint.fr/24h-infos/rss.xml"}
   - {id: lopinion, nom: L'Opinion, pays: FR, langue: fr, region: france, nature: generaliste, orientation: centre-droit, payant: true, flux: "https://www.lopinion.fr/index.rss"}
-  - {id: lesechos, nom: Les Échos, pays: FR, langue: fr, region: france, nature: economique, orientation: centre-droit, payant: true, flux: "https://services.lesechos.fr/rss/les-echos-economie.xml"}
+  - {id: lesechos, actif: false, nom: Les Échos, pays: FR, langue: fr, region: france, nature: economique, orientation: centre-droit, payant: true, flux: "https://services.lesechos.fr/rss/les-echos-economie.xml"}
   - {id: latribune, nom: La Tribune, pays: FR, langue: fr, region: france, nature: economique, orientation: centre-droit, flux: "https://www.latribune.fr/feed.xml"}
   - {id: lefigaro, nom: Le Figaro, pays: FR, langue: fr, region: france, nature: generaliste, orientation: droite, payant: true, flux: "https://www.lefigaro.fr/rss/figaro_actualites.xml"}
   - {id: lejdd, nom: Le JDD, pays: FR, langue: fr, region: france, nature: generaliste, orientation: droite, flux: "https://www.lejdd.fr/rss.xml"}
   - {id: valeurs, nom: Valeurs actuelles, pays: FR, langue: fr, region: france, nature: magazine, orientation: droite, payant: true, flux: "https://www.valeursactuelles.com/feed"}
   - {id: europe1, nom: Europe 1, pays: FR, langue: fr, region: france, nature: radio-tv, orientation: droite, flux: "https://www.europe1.fr/rss.xml"}
+  - {id: cnews, nom: CNews, pays: FR, langue: fr, region: france, nature: radio-tv, orientation: droite, flux: "https://www.cnews.fr/rss.xml"}
+  - {id: causeur, nom: Causeur, pays: FR, langue: fr, region: france, nature: magazine, orientation: droite, flux: "https://www.causeur.fr/feed"}
+
+  # ------------------------------ Sources documentaires et spécialisées
+  - {id: theconversation, nom: The Conversation, pays: FR, langue: fr, region: france, nature: universitaire, orientation: non-partisan, flux: "https://theconversation.com/fr/articles.atom"}
+  - {id: lcp, nom: LCP - Assemblée nationale, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://lcp.fr/rss.xml"}
+  - {id: publicsenat, nom: Public Sénat, pays: FR, langue: fr, region: france, nature: institutionnel, orientation: non-partisan, flux: "https://www.publicsenat.fr/feed"}
+  - {id: touteleurope, nom: Toute l'Europe, pays: FR, langue: fr, region: europe, nature: institutionnel, orientation: non-partisan, flux: "https://www.touteleurope.eu/feed/"}
+  - {id: lequipe, nom: L'Équipe, pays: FR, langue: fr, region: france, nature: specialise, orientation: non-partisan, flux: "https://dwh.lequipe.fr/api/edito/rss?path=/"}
+  - {id: numerama, nom: Numerama, pays: FR, langue: fr, region: france, nature: specialise, orientation: non-partisan, flux: "https://www.numerama.com/feed/"}
+  - {id: sciencesetavenir, nom: Sciences et Avenir, pays: FR, langue: fr, region: france, nature: specialise, orientation: non-partisan, flux: "https://www.sciencesetavenir.fr/rss.xml"}
 
   # ---------------------------------------------------------- International
   - {id: bbc, nom: BBC News, domaine: bbc.com, pays: GB, langue: en, region: europe, nature: service-public, orientation: non-partisan, flux: "https://feeds.bbci.co.uk/news/world/rss.xml"}
@@ -46,7 +62,8 @@ sources:
   - {id: euronews, nom: Euronews, pays: EU, langue: fr, region: europe, nature: radio-tv, orientation: centre, flux: "https://fr.euronews.com/rss"}
   - {id: politico, nom: Politico Europe, pays: EU, langue: en, region: europe, nature: generaliste, orientation: centre, flux: "https://www.politico.eu/feed/"}
   - {id: letemps, nom: Le Temps, pays: CH, langue: fr, region: europe, nature: generaliste, orientation: centre, payant: true, flux: "https://www.letemps.ch/articles.rss"}
-  - {id: lesoir, nom: Le Soir, pays: BE, langue: fr, region: europe, nature: generaliste, orientation: centre, payant: true, flux: "https://www.lesoir.be/rss2/2/cible_principale"}
+  - {id: lesoir, actif: false, nom: Le Soir, pays: BE, langue: fr, region: europe, nature: generaliste, orientation: centre, payant: true, flux: "https://www.lesoir.be/rss2/2/cible_principale"}
+  - {id: lalibre, nom: La Libre Belgique, pays: BE, langue: fr, region: europe, nature: generaliste, orientation: centre-droit, payant: true, flux: "https://www.lalibre.be/arc/outboundfeeds/rss/?outputType=xml"}
   - {id: guardian, nom: The Guardian, pays: GB, langue: en, region: europe, nature: generaliste, orientation: centre-gauche, flux: "https://www.theguardian.com/world/rss"}
   - {id: nyt, nom: The New York Times, pays: US, langue: en, region: amerique-nord, nature: generaliste, orientation: centre-gauche, payant: true, flux: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"}
   - {id: elpais, nom: El País, pays: ES, langue: es, region: europe, nature: generaliste, orientation: centre-gauche, flux: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"}

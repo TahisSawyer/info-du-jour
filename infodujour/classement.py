@@ -11,7 +11,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from . import stockage
 from .config import BORD, LIBELLES_ORIENTATION, lexique_debat, reglages, rubriques, sources_par_id
-from .texte import MOTS_VIDES, contient_terme, empreinte, normaliser_mots
+from .texte import MOTS_VIDES, contient_terme, empreinte, normaliser_mots, tronquer
 
 _MOTS_FRANCE = ["france", "francais", "francaise", "francaises", "paris", "parlement", "deputes", "senateurs",
                 "gouvernement francais", "premier ministre", "emmanuel macron", "rassemblement national", "lfi",
@@ -80,6 +80,8 @@ def _perimetre(articles: list[dict], medias: list[dict]) -> str:
             score_fr += 1
     score_fr /= max(len(articles), 1) ** 0.5
     score_int /= max(len(articles), 1) ** 0.5
+    if score_fr == score_int:  # aucun indice : on se fie au pays des médias qui en parlent
+        return "france" if part_inter < 0.5 else "international"
     return "france" if score_fr > score_int else "international"
 
 
@@ -193,14 +195,30 @@ def est_angle_mort(s: dict) -> str | None:
     return None
 
 
-def selectionner(sujets: list[dict]) -> dict:
+def _equilibrer(candidats: list[dict], n: int, france_min: int) -> list[dict]:
+    """Les n meilleurs sujets, avec au moins « france_min » sujets français s'il en existe."""
+    choisis = candidats[:n]
+    manque = min(france_min, n) - sum(1 for s in choisis if s["perimetre"] == "france")
+    renforts = [s for s in candidats[n:] if s["perimetre"] == "france"][:max(manque, 0)]
+    for r in renforts:
+        moins_bon = next((s for s in reversed(choisis) if s["perimetre"] != "france"), None)
+        if moins_bon is None:
+            break
+        choisis.remove(moins_bon)
+        choisis.append(r)
+    return sorted(choisis, key=lambda s: -s["score"])
+
+
+def selectionner(sujets: list[dict], taille_top: int | None = None, par_rubrique: int | None = None) -> dict:
     """Choisit les Tops 10, les sujets de chaque rubrique et les angles morts.
     Renvoie aussi l'ordre de priorité pour l'IA."""
     cfg = reglages()["classement"]
-    n_top, n_rub = cfg.get("taille_top", 10), cfg.get("sujets_par_rubrique", 5)
+    n_top = taille_top or cfg.get("taille_top", 10)
+    n_rub = par_rubrique or cfg.get("sujets_par_rubrique", 5)
     min_top = cfg.get("medias_min_top", 2)
     tries = sorted(sujets, key=lambda s: s["score"], reverse=True)
-    eligibles = [s for s in tries if not s["opinion_seule"]]
+    # un groupe « fourre-tout » (événements sans rapport) n'est jamais un sujet
+    eligibles = [s for s in tries if not s["opinion_seule"] and not s.get("melange")]
     top_fr = [s for s in eligibles if s["perimetre"] == "france" and s["nb_medias"] >= min_top][:n_top]
     top_int = [s for s in eligibles if s["perimetre"] == "international" and s["nb_medias"] >= min_top][:n_top]
     deja = {s["id"] for s in top_fr + top_int}
@@ -208,7 +226,7 @@ def selectionner(sujets: list[dict]) -> dict:
     for r in rubriques():
         candidats = [s for s in eligibles if s["rubrique"] == r.id
                      and not (cfg.get("rubriques_hors_tops", True) and s["id"] in deja)]
-        choisis = [s for s in candidats if s["nb_medias"] >= 2][:n_rub]
+        choisis = _equilibrer([s for s in candidats if s["nb_medias"] >= 2], n_rub, cfg.get("france_min_par_rubrique", 2))
         if len(choisis) < n_rub:  # complète avec des sujets à source unique si la rubrique est maigre
             choisis += [s for s in candidats if s["nb_medias"] < 2][: n_rub - len(choisis)]
         rubs.append({"id": r.id, "nom": r.nom, "sujets": [s["id"] for s in choisis]})
@@ -256,6 +274,20 @@ def sources_du_sujet(s: dict, par_id: dict[str, dict], maxi: int) -> list[dict]:
         for bord in ("centre", "gauche", "droite"):
             if files[bord] and len(choisis) < maxi:
                 choisis.append(files[bord].pop(0))
+    # sujet peu couvert : on complète avec d'autres articles des mêmes médias, pour mieux documenter
+    if len(choisis) < maxi:
+        deja, titres = {a["id"] for a in choisis}, {normaliser_mots(a["titre"])[:60] for a in choisis}
+        par_source = Counter(a["source"] for a in choisis)
+        for aid in reversed(s["article_ids"]):
+            a = par_id[aid]
+            if len(choisis) >= maxi:
+                break
+            if aid in deja or a.get("opinion") or a.get("reprise") or a.get("accroche") or par_source[a["source"]] >= 3 \
+                    or normaliser_mots(a["titre"])[:60] in titres:
+                continue
+            choisis.append(a)
+            par_source[a["source"]] += 1
+            titres.add(normaliser_mots(a["titre"])[:60])
     # tribunes et éditoriaux : utiles pour les points de vue, ajoutés s'il y a de la place
     if s.get("debat"):
         for aid in s["article_ids"]:
@@ -269,7 +301,8 @@ def sources_du_sujet(s: dict, par_id: dict[str, dict], maxi: int) -> list[dict]:
             "cle": f"S{k}", "media": info["nom"], "source_id": info["id"], "orientation": info["orientation"],
             "orientation_libelle": LIBELLES_ORIENTATION.get(info["orientation"], info["orientation"]),
             "bord": BORD.get(info["orientation"], "centre"), "payant": info["payant"], "langue": a["langue"],
-            "titre": a["titre"], "chapo": a["chapo"] if not a.get("accroche") else "", "url": a["url"],
+            "titre": a["titre"], "chapo": tronquer(a["chapo"], 450) if not a.get("accroche") else "", "url": a["url"],
+            "extrait": a["chapo"],  # version longue, réservée à l'IA (ni publiée ni mise en cache)
             "publie_le": a["publie_le"], "opinion": a.get("opinion", False), "reprise": a.get("reprise", False),
         })
     return resultat

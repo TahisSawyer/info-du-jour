@@ -1,19 +1,21 @@
 # Info du Jour : collecte horaire, préparation, édition quotidienne, rattrapage IA et mise en ligne.
-# Un seul workflow, déclenché toutes les 30 minutes ; le script « planifier » décide quoi faire
-# selon l'heure de Paris (voir config/reglages.yaml). Le bouton « Rafraîchir » de l'application
-# le déclenche à la demande (workflow_dispatch).
+# Un seul workflow ; le script « planifier » décide quoi faire selon l'heure de Paris et ce qui a déjà été fait
+# (voir config/reglages.yaml). Trois déclencheurs possibles :
+# - la planification de GitHub, souvent en retard : on la sollicite 4 fois par heure pour en obtenir au moins une ;
+# - un service extérieur (cron-job.org) qui appelle workflow_dispatch avec mode=auto (voir README) ;
+# - le bouton « Rafraîchir » de l'application (mode=edition).
 name: Info du Jour
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       mode:
         description: "Que faire ?"
         type: choice
         default: edition
-        options: [edition, rattrapage, collecte, preparation]
+        options: [edition, auto, rattrapage, collecte, preparation]
       forcer:
         description: "Ignorer le délai minimal entre deux éditions (true/false)"
         type: string
@@ -33,13 +35,14 @@ concurrency:
 env:
   TZ: Europe/Paris
   INFODUJOUR_ETAT: ${{ github.workspace }}/etat
+  INFODUJOUR_VOIX: ${{ github.workspace }}/.cache-voix
   FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.cache-modeles
 
 jobs:
   traitement:
     name: Traitement
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     outputs:
       publier: ${{ steps.site.outputs.publier }}
     env:
@@ -60,11 +63,10 @@ jobs:
 
       - name: Récupération de l'état
         run: |
-          mkdir -p etat
-          if git fetch --depth=1 origin etat 2>/dev/null; then
-            git archive FETCH_HEAD | tar -x -C etat
-            echo "État restauré ($(du -sh etat | cut -f1))"
+          if git clone -q --depth=1 --single-branch --branch etat "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" etat 2>/dev/null; then
+            echo "État restauré ($(du -sh --exclude=.git etat | cut -f1))"
           else
+            mkdir -p etat && git -C etat init -q -b etat
             echo "Première exécution : aucun état existant"
           fi
 
@@ -80,13 +82,10 @@ jobs:
       - name: Maintien de la planification
         # GitHub suspend les workflows planifiés d'un dépôt public sans activité pendant 60 jours :
         # une réactivation quotidienne (sans commit) remet ce compteur à zéro.
-        if: github.event_name == 'schedule'
+        if: steps.plan.outputs.publication == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$(date +%H)" = "09" ] && [ "$(date +%M)" -lt 30 ]; then
-            gh workflow enable infodujour.yml --repo "${{ github.repository }}" && echo "Planification maintenue"
-          fi
+        run: gh workflow enable infodujour.yml --repo "${{ github.repository }}" && echo "Planification maintenue" || true
 
       - name: Installation
         if: steps.plan.outputs.collecte == 'true' || steps.plan.outputs.regroupement == 'true' || steps.plan.outputs.rattrapage == 'true'
@@ -105,7 +104,7 @@ jobs:
 
       - name: Regroupement et classement
         if: steps.plan.outputs.regroupement == 'true'
-        run: python -m infodujour regrouper --mode "${{ steps.plan.outputs.mode }}" --declenchement "${{ steps.plan.outputs.declenchement }}"
+        run: python -m infodujour regrouper --mode "${{ steps.plan.outputs.mode }}" --declenchement "${{ steps.plan.outputs.declenchement }}" --moment "${{ steps.plan.outputs.moment }}"
 
       - name: Rédaction IA
         if: steps.plan.outputs.regroupement == 'true'
@@ -121,12 +120,20 @@ jobs:
         if: steps.plan.outputs.rattrapage == 'true'
         run: python -m infodujour rattraper ${{ github.event_name == 'workflow_dispatch' && '--forcer' || '' }}
 
+      - name: Voix de l'édition audio
+        if: steps.publication.outputs.publie == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .cache-voix
+          key: voix-siwis-medium-v1
+
       - name: Édition audio
         if: steps.publication.outputs.publie == 'true'
         continue-on-error: true
+        timeout-minutes: 8
         run: |
           if python -c "import sys; from infodujour.config import reglages; sys.exit(0 if reglages()['audio']['actif'] else 1)"; then
-            pip install -q piper-tts && python -m infodujour audio
+            pip install -q piper-tts lameenc && python -m infodujour audio
           else
             echo "Édition audio désactivée (config/reglages.yaml)"
           fi
@@ -136,13 +143,14 @@ jobs:
         run: |
           cd etat
           rm -rf travail voix
-          git init -q -b etat
           git config user.name "Info du Jour"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # un seul commit sans historique, remplacé à chaque fois : le dépôt ne grossit pas, et seuls les
+          # fichiers modifiés sont envoyés (le reste est déjà connu du serveur)
+          git checkout -q --orphan nouveau
           git add -A
           git commit -q -m "État du $(date '+%Y-%m-%d %H:%M')"
-          # un seul commit, remplacé à chaque fois : le dépôt ne grossit pas
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" etat:etat
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" nouveau:etat
 
       - name: Assemblage du site
         id: site

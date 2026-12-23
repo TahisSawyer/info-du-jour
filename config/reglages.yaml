@@ -6,13 +6,14 @@ fuseau: Europe/Paris
 planning:
   collecte_debut: "06:00"        # pas de collecte la nuit
   collecte_fin: "22:00"
-  preparation: ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"] # résumés IA préparés au fil de la journée, hors pic de saturation
-  duree_preparation_min: 60      # créneaux d'une heure : GitHub déclenche ~1 fois/heure à minute variable
-  edition: "18:00"               # lancement de l'édition (prête en général entre 18 h 15 et 19 h)
+  matin: {actif: true, heure: "07:00", limite: "11:00", taille_top: 5, sujets_par_rubrique: 3}  # édition courte du matin
+  preparation: {debut: "11:00", intervalle_min: 50}  # résumés IA préparés au fil de la journée, hors pic de saturation
+  edition: "18:00"               # édition du soir ; si GitHub est en retard, elle paraît au premier passage jusqu'à minuit
   rattrapage_fin: "22:00"        # relance de l'IA sur les sujets « Sans IA » jusqu'à cette heure
   rattrapage_auto: true
+  delai_min_passages_min: 25     # deux déclenchements trop rapprochés ne refont pas le même travail
   delai_min_rafraichissement_min: 30   # délai minimal entre deux rafraîchissements manuels
-  budget_edition_min: 20         # au-delà, les sujets restants passent en mode sans IA
+  budget_edition_min: 25         # au-delà, les sujets restants passent en mode sans IA
 
 collecte:
   fenetre_heures: 30             # articles retenus pour une édition
@@ -26,6 +27,8 @@ regroupement:
   modele: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
   distance_fastembed: 0.42       # distance cosinus maximale entre articles d'un même sujet
   distance_tfidf: 0.86
+  distance_division: 0.28        # seuil plus exigeant pour redécouper un groupe « fourre-tout » signalé par l'IA
+  distance_fusion: 0.50          # deux groupes jugés identiques par l'IA ne fusionnent que s'ils se ressemblent
   seuil_depeche: 0.80            # similarité de chapô au-delà de laquelle on parle d'une reprise de dépêche
   poids_reprise: 0.25            # un média qui ne fait que reprendre une dépêche compte pour 0,25
 
@@ -36,39 +39,59 @@ classement:
   sujets_par_rubrique: 5
   rubriques_hors_tops: true      # un sujet déjà dans un Top 10 n'est pas répété dans sa rubrique
   medias_min_top: 2
-  sources_affichees: 6
+  france_min_par_rubrique: 2     # au moins 2 sujets français par rubrique, s'il en existe
+  sources_tops: 12               # articles fournis à l'IA et affichés pour un sujet des Tops
+  sources_affichees: 8           # idem pour les rubriques
+  tri_ia_max: 150                # sujets dont l'IA vérifie le périmètre et la rubrique
   angles_morts_max: 5
   angles_morts_medias_min: 4
 
+lecture:                         # texte complet des articles, pour les seules sources ouvertes de ces natures
+  natures: [universitaire, institutionnel]
+  caracteres_max: 1800
+encyclopedie: {actif: true}      # encadrés « Pour comprendre » (Wikipédia)
+
 ia:
   actif: true
-  taille_lot: 5                  # sujets envoyés par appel
+  taille_lot: {tops: 2, rubriques: 3}   # sujets envoyés par appel (peu, car chaque sujet est développé)
+  relecture: true                # les Tops sont relus par un second modèle
   temperature: 0.2
-  # Fournisseurs essayés dans cet ordre (Gemini, puis les secours gratuits Groq et OpenRouter). Les modèles « tops » rédigent les Tops 10 et l'essentiel,
-  # les modèles « rubriques » le reste. Si un modèle est refusé, le suivant de la liste est essayé.
-  # Les noms de modèles évoluent : si aucun n'est disponible pour la clé, l'application choisit
-  # automatiquement les modèles « flash » ou « small » les plus récents proposés par le fournisseur.
+  delai_reponse_s: 100           # au-delà, on passe au modèle suivant
+  # Fournisseurs essayés dans cet ordre. Quatre usages : « tops » (Tops 10), « rubriques » (le reste et l'essentiel),
+  # « tri » (France ou international, rubrique, doublons) et « relecture » (contrôle par un second modèle).
+  # Un modèle saturé ou dont le quota du jour est atteint laisse la place au suivant.
+  # « quotas_jour » : quotas gratuits connus en décembre 2026, corrigés automatiquement si le fournisseur
+  # en indique un autre. Les noms de modèles évoluent : ceux qui n'existent plus sont ignorés.
   fournisseurs:
     - nom: Gemini
       url: https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
       cle_env: GEMINI_API_KEY
+      fuseau_quota: America/Los_Angeles
       intervalle_s: 13
-      modeles: {tops: [gemini-3.6-flash, gemini-3.5-flash-lite, gemini-3.5-flash], rubriques: [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.5-flash, gemini-3.6-flash]}
+      intervalles_s: {gemini-3.5-flash-lite: 6.5, gemini-3.1-flash-lite: 6.5, gemma-4-31b-it: 4}
+      modeles:
+        tops: [gemini-4-hydrogen, gemini-3.8-flash, gemini-3.6-flash, gemini-3.7-flash, gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite]
+        rubriques: [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.7-flash, gemini-3.5-flash, gemini-3.6-flash]
+        tri: [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-31b-it]
+        relecture: [gemma-4-31b-it, gemini-3.1-flash-lite]
+      quotas_jour: {gemini-4-hydrogen: 20, gemini-3.8-flash: 20, gemini-3.7-flash: 20, gemini-3.6-flash: 20, gemini-3.5-flash: 20, gemini-3.5-flash-lite: 500, gemini-3.1-flash-lite: 500}
       parametres: {reasoning_effort: low}   # réflexion courte : réponses plus rapides (retiré si refusé)
-    # Secours gratuit n° 1 : Groq (sans carte bancaire ; quotas par modèle et par jour)
+    # Secours gratuit : Groq (facultatif ; 100 requêtes par jour et par modèle depuis le 14/12/2026)
     - nom: Groq
       url: https://api.groq.com/openai/v1/chat/completions
       cle_env: GROQ_API_KEY
       intervalle_s: 20
-      modeles: {tops: [openai/gpt-oss-120b, llama-3.3-70b-versatile, qwen/qwen3-32b], rubriques: [openai/gpt-oss-120b, llama-3.3-70b-versatile, qwen/qwen3-32b]}
+      modeles: {tops: [openai/gpt-oss-120b, llama-3.3-70b-versatile, qwen/qwen3.8-27b], rubriques: [openai/gpt-oss-120b, llama-3.3-70b-versatile, qwen/qwen3.8-27b]}
+      quotas_jour: {openai/gpt-oss-120b: 100, qwen/qwen3.8-27b: 100}
       parametres: {reasoning_effort: low}
-    # Secours gratuit n° 2 : OpenRouter, modèles « :free » (choisis automatiquement s'ils changent)
+    # Secours gratuit : OpenRouter, modèles « :free » (choisis automatiquement s'ils changent), 50 requêtes par jour
     - nom: OpenRouter
       url: https://openrouter.ai/api/v1/chat/completions
       cle_env: OPENROUTER_API_KEY
       intervalle_s: 4
       gratuit_seulement: true
-      modeles: {tops: [meta-llama/llama-3.3-70b-instruct:free, openai/gpt-oss-120b:free], rubriques: [meta-llama/llama-3.3-70b-instruct:free, openai/gpt-oss-120b:free]}
+      quota_jour_total: 50
+      modeles: {tops: [nvidia/nemotron-3-ultra-550b-a55b:free, z-ai/glm-5.3:free], rubriques: [nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free]}
     # Facultatif et payant à l'usage : utilisé seulement si la clé MISTRAL_API_KEY est fournie
     - nom: Mistral
       url: https://api.mistral.ai/v1/chat/completions
@@ -85,7 +108,8 @@ pluralisme:
   alerte_part_min: 0.10          # ou passe sous 10 %
 
 audio:
-  actif: false                   # mettre à true pour générer l'édition audio (synthèse vocale Piper)
+  actif: true                    # édition audio (synthèse vocale Piper, sans IA à quota)
+  conserver: 2                   # nombre de fichiers audio gardés
   voix: fr_FR-siwis-medium
 
 archives_jours: 365

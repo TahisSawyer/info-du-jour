@@ -46,7 +46,7 @@ def fabriquer_article(src: Source, url: str, titre: str, chapo: str, publie: dat
         "url": url.strip(),
         "source": src.id,
         "titre": tronquer(titre, 220),
-        "chapo": tronquer(chapo, 450),
+        "chapo": tronquer(chapo, 900),
         "publie_le": stockage.iso(publie),
         "collecte_le": stockage.iso(now),
         "categories": [c for c in categories if c][:6],

@@ -7,11 +7,11 @@ import time
 from collections import Counter
 from datetime import timedelta
 
-from . import extraction, stockage, suivi
+from . import encyclo, extraction, stockage, suivi
 from .classement import (construire_sujets, fenetre_articles, infos_source, selectionner, sources_du_sujet)
 from .config import BORD, ORIENTATIONS, LIBELLES_ORIENTATION, reglages, rubriques, sources
-from .ia import MOTIFS, Redacteur
-from .regroupement import marquer_reprises, regrouper
+from .ia import CHAMPS_IA, MOTIFS, Redacteur
+from .regroupement import diviser, marquer_reprises, proches, regrouper
 from .temps import _hhmm, heure_paris
 from .vecteurs import vectoriser
 
@@ -21,8 +21,95 @@ _REFS = re.compile(r"\s*\[\s*S\d+(?:\s*[,;]\s*S\d+)*\s*\]")
 
 
 # =================================================================== 1. regroupement et classement
-def regrouper_et_classer(mode: str = "edition", declenchement: str = "planifie") -> dict:
+def moment_du_jour(maintenant=None) -> str:
+    return "matin" if heure_paris(maintenant).hour < 12 else "soir"
+
+
+def _format(mode: str, moment: str, date: str) -> tuple[int | None, int | None]:
+    """L'édition du matin est plus courte, sauf si l'édition de la veille au soir a manqué."""
+    if moment != "matin" or mode not in ("edition", "preparation"):
+        return None, None
+    veille = (stockage.date_iso(date) - timedelta(days=1)).isoformat()
+    if mode == "edition" and not stockage.chemin(f"public/editions/{veille}.json").exists():
+        return None, None
+    cfg = reglages()["planning"].get("matin", {}) or {}
+    return cfg.get("taille_top", 5), cfg.get("sujets_par_rubrique", 3)
+
+
+def _qualifier(sujets: list[dict], articles: list[dict], redacteur, deja: list[dict]) -> int:
+    """Demande à l'IA le périmètre et la rubrique des sujets les plus importants, en réutilisant les
+    réponses déjà obtenues dans la journée. Renvoie le nombre de sujets qualifiés."""
+    cfg = reglages()["classement"]
+    titres = {a["id"]: (a["titre"], infos_source(a["source"])["nom"]) for a in articles}
+    candidats = [s for s in sorted(sujets, key=lambda s: -s["score"]) if s["nb_medias"] >= 2 and not s["opinion_seule"]
+                 and "tri" not in s][: cfg.get("tri_ia_max", 150)]
+    a_demander = []
+    for s in candidats:
+        ids = set(s["article_ids"])
+        connu = max(deja, key=lambda d: _jaccard(ids, d["ids"]), default=None)
+        if connu and _jaccard(ids, connu["ids"]) >= 0.6:
+            s["tri"] = connu["tri"]
+        else:
+            a_demander.append(s)
+    if a_demander and redacteur is not None:
+        # les groupes voisins sont présentés ensemble : l'IA repère mieux les doublons
+        a_demander.sort(key=lambda s: (s["perimetre"], s["rubrique"], -s["score"]))
+        groupes = []
+        for s in a_demander:
+            pas = max(1, len(s["article_ids"]) // 6)
+            groupes.append([f"{titres[i][0][:130]} ({titres[i][1]})" for i in s["article_ids"][::pas][:6]])
+        for s, r in zip(a_demander, redacteur.trier(groupes, [r.id for r in rubriques()])):
+            if r:
+                s["tri"] = {c: r[c] for c in ("perimetre", "rubrique", "melange")}
+                if r["double"] is not None:
+                    s["double"] = a_demander[r["double"]]["id"]
+                deja.append({"ids": set(s["article_ids"]), "tri": s["tri"], "le": stockage.iso(stockage.maintenant())})
+    for s in candidats:
+        if "tri" in s:
+            s["perimetre"] = s["tri"]["perimetre"]
+            s["rubrique"] = s["tri"]["rubrique"] or s["rubrique"]
+            s["melange"] = s["tri"]["melange"]
+    return sum(1 for s in candidats if "tri" in s)
+
+
+def _affiner(articles: list[dict], vecteurs, moteur: str, groupes: list[list[int]], sujets: list[dict], redacteur) -> list[dict]:
+    """Classement par IA (France ou international, rubrique), division des groupes fourre-tout,
+    fusion des doublons. Sans IA, le classement par mots-clés est conservé."""
+    limite = stockage.iso(stockage.maintenant() - timedelta(hours=36))
+    deja = [{**d, "ids": set(d["ids"])} for d in stockage.lire_json("tri.json", []) if d["le"] >= limite]
+    qualifies = _qualifier(sujets, articles, redacteur, deja)
+    par_id = {s["id"]: k for k, s in enumerate(sujets)}
+    maxi = reglages()["regroupement"].get("distance_fusion", 0.5 if moteur == "fastembed" else 0.9)
+    nouveaux, fusions, divisions, absorbes = [list(g) for g in groupes], 0, 0, set()
+    for k, s in enumerate(sujets):
+        j = par_id.get(s.get("double") or "")
+        if j is None or j == k or k in absorbes or j in absorbes or s.get("melange") or sujets[j].get("melange"):
+            continue
+        if proches(nouveaux[j], nouveaux[k], vecteurs, maxi):
+            nouveaux[j] += nouveaux[k]
+            absorbes.add(k)
+            fusions += 1
+    resultat = []
+    for k, g in enumerate(nouveaux):
+        if k in absorbes:
+            continue
+        if sujets[k].get("melange"):
+            morceaux = diviser(g, vecteurs, moteur)
+            divisions += len(morceaux) > 1
+            resultat += morceaux
+        else:
+            resultat.append(g)
+    if fusions or divisions:
+        sujets = construire_sujets(articles, resultat)
+        qualifies = _qualifier(sujets, articles, redacteur, deja)
+    stockage.ecrire_json("tri.json", [{**d, "ids": sorted(d["ids"])} for d in deja][-900:], compact=True)
+    log.info("Classement IA : %s sujets qualifiés, %s fusions, %s groupes divisés", qualifies, fusions, divisions)
+    return sujets
+
+
+def regrouper_et_classer(mode: str = "edition", declenchement: str = "planifie", moment: str | None = None) -> dict:
     debut = time.time()
+    depart = stockage.iso(stockage.maintenant())
     articles = sorted(fenetre_articles(stockage.charger_articles()), key=lambda a: a["publie_le"])
     log.info("%s articles dans la fenêtre", len(articles))
     vecteurs, moteur = vectoriser(articles) if articles else (None, "aucun")
@@ -30,20 +117,31 @@ def regrouper_et_classer(mode: str = "edition", declenchement: str = "planifie")
     for g in groupes:
         marquer_reprises([articles[i] for i in g])
     sujets = construire_sujets(articles, groupes)
-    selection = selectionner(sujets)
+    if sujets and reglages()["ia"].get("actif", True):
+        redacteur = Redacteur(echeance=debut + 5 * 60)
+        try:
+            sujets = _affiner(articles, vecteurs, moteur, groupes, sujets, redacteur if redacteur.fournisseurs else None)
+        except Exception as exc:  # le classement par IA est une amélioration : jamais bloquant
+            log.warning("Classement IA ignoré : %s", exc)
+        redacteur.terminer()
+    date = heure_paris().date().isoformat()
+    moment = moment or moment_du_jour()
+    selection = selectionner(sujets, *_format(mode, moment, date))
     par_article = {a["id"]: a for a in articles}
     par_sujet = {s["id"]: s for s in sujets}
-    maxi = reglages()["classement"].get("sources_affichees", 6)
+    cfg = reglages()["classement"]
+    tops = set(selection["tops"]["france"] + selection["tops"]["international"])
     retenus = {}
     for sid in selection["priorite"]:
         s = par_sujet[sid]
-        s["sources"] = sources_du_sujet(s, par_article, maxi)
+        s["sources"] = sources_du_sujet(s, par_article, cfg.get("sources_tops", 12) if sid in tops else cfg.get("sources_affichees", 8))
         s["source_unique"] = s["nb_medias"] == 1
+        for c in ("tri", "double", "melange"):
+            s.pop(c, None)
         retenus[sid] = s
-    date = heure_paris().date().isoformat()
     suivi.rattacher(list(retenus.values()), date)
     travail = {
-        "mode": mode, "declenchement": declenchement, "date": date, "debut": stockage.iso(stockage.maintenant()),
+        "mode": mode, "moment": moment, "declenchement": declenchement, "date": date, "debut": depart,
         "moteur": moteur, "nb_articles": len(articles), "nb_sujets": len(sujets),
         "medias_actifs": len({a["source"] for a in articles}),
         "repartition_articles": dict(Counter(infos_source(a["source"])["orientation"] for a in articles)),
@@ -61,20 +159,27 @@ def _jaccard(a: set, b: set) -> float:
 
 
 def _appliquer_cache(sujet: dict, c: dict) -> None:
-    for cle in ("titre", "resume", "controverse", "points_de_vue", "limites", "evolution", "ia_modele", "sources"):
-        sujet[cle] = c[cle]
+    for cle in CHAMPS_IA:
+        if c.get(cle) is not None:
+            sujet[cle] = c[cle]
+        elif cle not in ("titre", "resume", "sources"):
+            sujet.pop(cle, None)
     sujet["statut_ia"], sujet["motif_ia"] = "ia", ""
     sujet["reutilise"] = True
 
 
-def _reutiliser(sujet: dict, cache: list[dict]) -> bool:
-    """Réutilisation stricte : le sujet n'a presque pas changé depuis le résumé mis en cache."""
+def _reutiliser(sujet: dict, cache: list[dict], niveau: str = "rubriques") -> bool:
+    """Réutilisation stricte : le sujet n'a presque pas changé depuis le résumé mis en cache.
+    Un sujet monté dans les Tops n'est pas repris d'une version courte : il mérite la version complète."""
     cfg = reglages()["ia"]
     ids = set(sujet["article_ids"])
-    for c in cache:
+    for c in reversed(cache):
         anciens = set(c["article_ids"])
-        if _jaccard(ids, anciens) >= cfg.get("reutilisation_jaccard", 0.7) and \
-                len(ids - anciens) <= cfg.get("reutilisation_nouveaux_max", 3):
+        if niveau == "tops" and c.get("niveau", "tops") != "tops":
+            continue
+        # tolérance proportionnelle : 3 nouveaux articles pour un petit sujet, 15 % pour un très gros
+        nouveaux_max = max(cfg.get("reutilisation_nouveaux_max", 3), round(0.15 * len(ids)))
+        if _jaccard(ids, anciens) >= cfg.get("reutilisation_jaccard", 0.7) and len(ids - anciens) <= nouveaux_max:
             _appliquer_cache(sujet, c)
             return True
     return False
@@ -102,17 +207,38 @@ def _reutiliser_approche(sujet: dict, cache: list[dict]) -> bool:
     return True
 
 
-def _memoriser_cache(sujets: list[dict]) -> None:
+def _memoriser_cache(sujets: list[dict], ids_tops=()) -> None:
     cache = stockage.lire_json("cache_resumes.json", [])
     limite = stockage.iso(stockage.maintenant() - timedelta(hours=30))
     cache = [c for c in cache if c["cree_le"] >= limite]
-    connus = {frozenset(c["article_ids"]) for c in cache}
+    connus = {(frozenset(c["article_ids"]), c.get("niveau", "tops")) for c in cache}
     for s in sujets:
-        if s.get("statut_ia") == "ia" and not s.get("reutilise") and frozenset(s["article_ids"]) not in connus:
-            cache.append({k: s.get(k) for k in ("article_ids", "titre", "resume", "controverse", "points_de_vue",
-                                                "limites", "evolution", "ia_modele", "sources")}
-                         | {"cree_le": stockage.iso(stockage.maintenant())})
+        niveau = "tops" if s["id"] in ids_tops else "rubriques"
+        if s.get("statut_ia") == "ia" and not s.get("reutilise") and (frozenset(s["article_ids"]), niveau) not in connus:
+            entree = {k: s.get(k) for k in CHAMPS_IA} | {"article_ids": s["article_ids"], "niveau": niveau,
+                                                         "cree_le": stockage.iso(stockage.maintenant())}
+            entree["sources"] = [{k: v for k, v in x.items() if k != "extrait"} for x in s["sources"]]
+            cache.append(entree)
     stockage.ecrire_json("cache_resumes.json", cache[-400:], compact=True)
+
+
+def _documenter(sujets: list[dict], echeance: float) -> None:
+    """Ajoute aux extraits le texte des articles en accès libre dont l'éditeur accepte la lecture."""
+    from .config import sources_par_id
+    from .lecture import Lecteur
+
+    natures = set((reglages().get("lecture", {}) or {}).get("natures", []))
+    if not natures:
+        return
+    lecteur = Lecteur()
+    vises = [x for s in sujets for x in s["sources"]
+             if getattr(sources_par_id().get(x["source_id"]), "nature", "") in natures and not x["opinion"]]
+    lecteur.lire(vises, echeance)
+    for x in vises:
+        if x["url"] in lecteur.textes:
+            x["extrait"] = lecteur.textes[x["url"]]
+    if vises:
+        log.info("Lecture d'articles libres : %s", lecteur.bilan)
 
 
 def rediger() -> dict:
@@ -134,14 +260,34 @@ def rediger() -> dict:
     reutilises = 0
     for sid in ordre:
         s = sujets[sid]
-        if _reutiliser(s, cache):
+        niveau = "tops" if sid in ids_tops else "rubriques"
+        if _reutiliser(s, cache, niveau):
             reutilises += 1
         else:
-            a_rediger["tops" if sid in ids_tops else "rubriques"].append(s)
+            a_rediger[niveau].append(s)
+    try:
+        _documenter(a_rediger["tops"] + a_rediger["rubriques"], time.time() + 60)
+    except Exception as exc:  # enrichissement facultatif
+        log.warning("Lecture des articles ignorée : %s", exc)
     restants = redacteur.rediger(a_rediger["tops"], "tops")
+    _memoriser_cache([sujets[i] for i in ordre], ids_tops)
     restants += redacteur.rediger(a_rediger["rubriques"], "rubriques")
     restants = _seconde_passe(redacteur, restants, ids_tops)
-    _memoriser_cache([sujets[i] for i in ordre])
+    # relecture des Tops nouvellement rédigés par un second modèle, s'il reste du temps
+    relus = 0
+    if cfg["ia"].get("relecture", True) and redacteur.fournisseurs and redacteur._temps_restant() > 150:
+        neufs = [s for s in a_rediger["tops"] if s.get("statut_ia") == "ia"]
+        marge = redacteur.echeance
+        redacteur.echeance = marge - 90  # on garde du temps pour l'essentiel
+        relus = redacteur.relire(neufs)
+        redacteur.echeance = marge
+    try:
+        encyclo.completer([sujets[i] for i in ordre if sujets[i].get("statut_ia") == "ia"])
+    except Exception as exc:  # enrichissement facultatif
+        log.warning("Définitions ignorées : %s", exc)
+    for i in ordre:  # seules des définitions vérifiées sont conservées
+        sujets[i]["notions"] = [n for n in sujets[i].get("notions") or [] if isinstance(n, dict)]
+    _memoriser_cache([s for s in (sujets[i] for i in ordre)], ids_tops)
     if travail["mode"] != "preparation":
         repris = [s for s in restants if _reutiliser_approche(s, cache)]
         reutilises += len(repris)
@@ -151,8 +297,16 @@ def rediger() -> dict:
     if travail["mode"] != "preparation":
         travail["essentiel"] = {p: _essentiel(redacteur, [sujets[i] for i in sel["tops"][p][:5]])
                                 for p in ("france", "international")}
-    travail["ia_bilan"] = {**redacteur.bilan, "reutilises": reutilises,
+        if travail.get("moment") == "soir" and heure_paris().weekday() == 6 and redacteur.fournisseurs:
+            from . import semaine
+
+            try:
+                semaine.generer(redacteur)
+            except Exception as exc:  # contenu bonus : jamais bloquant
+                log.warning("Récapitulatif de la semaine ignoré : %s", exc)
+    travail["ia_bilan"] = {**redacteur.bilan, "reutilises": reutilises, "relus": relus,
                            "rediges": sum(1 for i in ordre if sujets[i].get("statut_ia") == "ia")}
+    redacteur.terminer()
     stockage.ecrire_json(TRAVAIL, travail, compact=True)
     stockage.journaliser({"etape": f"redaction-{travail['mode']}", **travail["ia_bilan"],
                           "sans_ia": len(restants)})
@@ -178,13 +332,15 @@ def _seconde_passe(redacteur, restants: list[dict], ids_tops) -> list[dict]:
 
 
 def _essentiel(redacteur, tops: list[dict]) -> dict:
-    """« L'essentiel » d'un périmètre : une phrase par sujet du Top 5 (IA), à défaut les titres."""
+    """« L'essentiel » d'un périmètre : une phrase par sujet du Top 5 (IA), à défaut les titres.
+    « ids » relie chaque phrase à son sujet."""
     points = None
     if redacteur is not None and tops and all(s.get("statut_ia") == "ia" for s in tops):
         points = redacteur.essentiel(tops)
+    ids = [s["id"] for s in tops]
     if points:
-        return {"points": points, "statut_ia": "ia"}
-    return {"points": [s.get("titre", "") for s in tops if s.get("titre")], "statut_ia": "sans_ia"}
+        return {"points": points, "ids": ids, "statut_ia": "ia"}
+    return {"points": [s.get("titre", "") for s in tops], "ids": ids, "statut_ia": "sans_ia"}
 
 
 # =================================================================== 3. publication
@@ -208,7 +364,8 @@ def _statut_edition(sujets: list[dict]) -> tuple[str, int, int]:
 
 
 def _public(s: dict) -> dict:
-    garde = {k: v for k, v in s.items() if not k.startswith("_") and k not in ("article_ids",)}
+    garde = {k: v for k, v in s.items() if not k.startswith("_") and k not in ("article_ids", "debat_probable")}
+    garde["sources"] = [{k: v for k, v in x.items() if k != "extrait"} for x in s["sources"]]
     if s.get("precedent"):
         garde["precedent"] = {"date": s["precedent"]["date"], "titre": s["precedent"]["titre"]}
     return garde
@@ -258,6 +415,8 @@ def publier() -> dict:
         "version": 1,
         "id": heure_paris(maintenant).strftime("%Y-%m-%dT%H%M"),
         "date": travail["date"],
+        "moment": travail.get("moment", "soir"),
+        "fichier": nom_fichier(travail["date"], travail.get("moment", "soir")),
         "genere_le": stockage.iso(maintenant),
         "declenchement": travail["declenchement"],
         "statut_ia": statut,
@@ -273,33 +432,53 @@ def publier() -> dict:
     }
     edition["pluralisme"] = _stats_pluralisme(edition)
     _ecrire_edition(edition)
-    suivi.memoriser(list(travail["sujets"].values()), travail["date"])
+    suivi.memoriser(list(travail["sujets"].values()), travail["date"], edition["fichier"])
     _ecrire_sources()
     stockage.journaliser({"etape": "publication", "edition": edition["id"], "statut_ia": statut,
                           "ia": ia, "total": total})
     return edition
 
 
+def nom_fichier(date: str, moment: str) -> str:
+    return date if moment == "soir" else f"{date}-matin"
+
+
 def _ecrire_edition(edition: dict) -> None:
+    fichier = edition.get("fichier") or edition["date"]
     stockage.ecrire_json("public/edition.json", edition, compact=True)
-    stockage.ecrire_json(f"public/editions/{edition['date']}.json", edition, compact=True)
-    index = [e for e in stockage.lire_json("public/index.json", []) if e["date"] != edition["date"]]
-    index.insert(0, {"date": edition["date"], "id": edition["id"], "genere_le": edition["genere_le"],
-                     "statut_ia": edition["statut_ia"], "couverture_ia": edition["couverture_ia"],
-                     "audio": edition.get("audio")})
+    stockage.ecrire_json(f"public/editions/{fichier}.json", edition, compact=True)
+    index = [e for e in stockage.lire_json("public/index.json", []) if e.get("fichier", e["date"]) != fichier]
+    index.append({"date": edition["date"], "moment": edition.get("moment", "soir"), "fichier": fichier, "id": edition["id"],
+                  "genere_le": edition["genere_le"], "statut_ia": edition["statut_ia"],
+                  "couverture_ia": edition["couverture_ia"], "audio": edition.get("audio")})
     jours = reglages().get("archives_jours", 365)
     limite = (heure_paris() - timedelta(days=jours)).date().isoformat()
     for e in index:
         if e["date"] < limite:
-            p = stockage.chemin(f"public/editions/{e['date']}.json")
-            if p.exists():
-                p.unlink()
-    index = sorted([e for e in index if e["date"] >= limite], key=lambda e: e["date"], reverse=True)
+            stockage.chemin(f"public/editions/{e.get('fichier', e['date'])}.json").unlink(missing_ok=True)
+    index = sorted([e for e in index if e["date"] >= limite], key=lambda e: (e["date"], e.get("moment", "soir") == "soir"), reverse=True)
     stockage.ecrire_json("public/index.json", index)
-    plur = [p for p in stockage.lire_json("public/pluralisme.json", []) if p["date"] != edition["date"]]
-    plur.append(edition["pluralisme"])
-    plur = sorted(plur, key=lambda p: p["date"])[-30:]
-    stockage.ecrire_json("public/pluralisme.json", plur)
+    _ecrire_recherche(edition, fichier, {e.get("fichier", e["date"]) for e in index})
+    if edition.get("moment", "soir") == "soir":
+        plur = [p for p in stockage.lire_json("public/pluralisme.json", []) if p["date"] != edition["date"]]
+        plur.append(edition["pluralisme"])
+        plur = sorted(plur, key=lambda p: p["date"])[-30:]
+        stockage.ecrire_json("public/pluralisme.json", plur)
+
+
+def _ecrire_recherche(edition: dict, fichier: str, gardes: set[str]) -> None:
+    """Index des titres de toutes les éditions, pour la recherche dans les archives."""
+    def lignes(e: dict) -> list[list]:
+        return [[sid, s["titre"], s.get("rubrique", ""), s.get("perimetre", ""), s.get("piste", "")] for sid, s in e["sujets"].items()]
+
+    recherche = stockage.lire_json("public/recherche.json", {}) or {}
+    for f in gardes:  # première fois : on indexe les éditions déjà archivées
+        if f not in recherche and f != fichier:
+            ancienne = stockage.lire_json(f"public/editions/{f}.json")
+            if ancienne:
+                recherche[f] = lignes(ancienne)
+    recherche[fichier] = lignes(edition)
+    stockage.ecrire_json("public/recherche.json", {f: recherche[f] for f in sorted(recherche, reverse=True) if f in gardes}, compact=True)
 
 
 def _ecrire_sources() -> None:
@@ -350,6 +529,12 @@ def rattraper(force: bool = False) -> bool:
     if dernier_passage:  # dernier essai de la soirée : plutôt un résumé IA de l'après-midi qu'aucun
         cache = stockage.lire_json("cache_resumes.json", [])
         restants = [s for s in restants if not _reutiliser_approche(s, cache)]
+    try:
+        encyclo.completer([s for s in cibles if s.get("statut_ia") == "ia"])
+    except Exception as exc:  # enrichissement facultatif
+        log.warning("Définitions ignorées : %s", exc)
+    for s in cibles:
+        s["notions"] = [n for n in s.get("notions") or [] if isinstance(n, dict)]
     for s in restants:
         motif = s.pop("_motif", redacteur.motif_absence())
         s["motif_ia"] = motif
@@ -369,6 +554,7 @@ def rattraper(force: bool = False) -> bool:
     edition["statut_ia"], edition["couverture_ia"] = statut, {"ia": ia, "total": total}
     if rattrapes:
         edition["rattrape_le"] = stockage.iso(stockage.maintenant())
+    redacteur.terminer()
     _ecrire_edition(edition)
     stockage.journaliser({"etape": "rattrapage", "rattrapes": rattrapes, "restants": len(restants), **redacteur.bilan})
     log.info("Rattrapage : %s sujets complétés, %s restants", rattrapes, len(restants))

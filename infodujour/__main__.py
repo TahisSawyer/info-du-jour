@@ -44,6 +44,7 @@ def _site(sortie: str) -> None:
         "workflow": "infodujour.yml",
         "branche": os.environ.get("GITHUB_REF_NAME", "main"),
         "heure_edition": reglages()["planning"].get("edition", "18:00"),
+        "heure_matin": (reglages()["planning"].get("matin") or {}).get("heure", "") if (reglages()["planning"].get("matin") or {}).get("actif") else "",
     }, ensure_ascii=False), encoding="utf-8")
     (dest / ".nojekyll").write_text("")
     print(f"Site assemblé dans {dest}")
@@ -133,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     rg = sp.add_parser("regrouper")
     rg.add_argument("--mode", default="edition", choices=["edition", "preparation"])
     rg.add_argument("--declenchement", default="planifie")
+    rg.add_argument("--moment", default="")
     sp.add_parser("rediger")
     sp.add_parser("publier")
     rt = sp.add_parser("rattraper")
@@ -164,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.commande == "regrouper":
         from .edition import regrouper_et_classer
 
-        regrouper_et_classer(a.mode, a.declenchement)
+        regrouper_et_classer(a.mode, a.declenchement, a.moment or None)
     elif a.commande == "rediger":
         from .edition import rediger
 

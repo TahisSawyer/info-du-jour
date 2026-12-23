@@ -7,6 +7,9 @@ Arborescence :
     etat/cache_resumes.json    résumés IA réutilisables (préparation de l'après-midi, rattrapage)
     etat/suivi.json            sujets des jours précédents (suivi « Nouveau » / « Suite »)
     etat/journal.json          historique des exécutions
+    etat/tri.json              classement des sujets par l'IA (périmètre, rubrique, fourre-tout)
+    etat/compteur_ia.json      appels à l'IA par modèle et par jour, quotas connus
+    etat/notions.json          définitions Wikipédia déjà lues
     etat/travail/              fichiers intermédiaires entre deux étapes d'une même exécution
     etat/public/               données publiées avec la PWA (éditions, sources, pluralisme, audio)
 """
@@ -15,7 +18,7 @@ from __future__ import annotations
 import gzip
 import json
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +65,10 @@ def iso(d: datetime) -> str:
     return d.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def date_iso(s: str) -> date:
+    return date.fromisoformat(s[:10])
+
+
 def depuis_iso(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
@@ -104,4 +111,4 @@ def journaliser(evenement: dict) -> None:
     journal = lire_json("journal.json", [])
     evenement = {"le": iso(maintenant()), **evenement}
     journal.insert(0, evenement)
-    ecrire_json("journal.json", journal[:200])
+    ecrire_json("journal.json", journal[:400])
