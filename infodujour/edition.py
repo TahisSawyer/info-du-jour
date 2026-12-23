@@ -469,7 +469,7 @@ def _ecrire_edition(edition: dict) -> None:
 def _ecrire_recherche(edition: dict, fichier: str, gardes: set[str]) -> None:
     """Index des titres de toutes les éditions, pour la recherche dans les archives."""
     def lignes(e: dict) -> list[list]:
-        return [[sid, s["titre"], s.get("rubrique", ""), s.get("perimetre", ""), s.get("piste", "")] for sid, s in e["sujets"].items()]
+        return [[sid, s["titre"], s.get("rubrique", "")] for sid, s in e["sujets"].items()]
 
     recherche = stockage.lire_json("public/recherche.json", {}) or {}
     for f in gardes:  # première fois : on indexe les éditions déjà archivées

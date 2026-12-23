@@ -1,9 +1,9 @@
 // Service worker : l'application s'ouvre hors ligne et affiche la dernière édition téléchargée.
-const VERSION = "batnews-v6";
+const VERSION = "batnews-v7";
 const COQUILLE = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icones/favicon-32.png", "icones/icone-192.png", "icones/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(COQUILLE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(COQUILLE.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {

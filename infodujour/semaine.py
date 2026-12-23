@@ -52,7 +52,7 @@ def choisir(editions: list[tuple[str, dict]], n_par_perimetre: int = 5) -> list[
                     continue
                 p = pistes.setdefault(s.get("piste") or sid, {"jours": {}, "points": 0.0, "perimetre": perimetre})
                 if jour not in p["jours"]:
-                    p["jours"][jour] = {"fichier": jour, "id": sid, "titre": s["titre"], "resume": _REFS.sub("", s["resume"]).strip(),
+                    p["jours"][jour] = {"fichier": jour, "id": sid, "titre": s["titre"], "resume": re.sub(r"\s*" + _REFS.pattern, "", s["resume"]).strip(),
                                         "nb_medias": s["nb_medias"]}
                     p["points"] += 11 - min(rang, 10) + s["nb_medias"] / 5
                     p["perimetre"] = perimetre

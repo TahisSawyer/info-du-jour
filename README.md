@@ -2,13 +2,14 @@
 
 Application d'actualités (PWA) pluraliste et gratuite.
 
-Chaque jour vers 17 h 50, elle publie :
+Elle publie une **édition courte le matin** (vers 7 h : Tops 5 et 3 sujets par rubrique) et une **édition complète le soir** (vers 18 h) :
 - un **Top 10 France** et un **Top 10 International** ;
 - des **rubriques** de 5 sujets (Politique, Économie & Finance, Technologie, Sciences & Environnement, Santé, Culture, Sport, Société) ;
 - des **angles morts** : les sujets couverts surtout par un seul bord ;
-- **L'essentiel en 3 minutes**, en tête d'édition.
+- **L'essentiel**, en tête d'édition, à lire ou à **écouter** ;
+- le dimanche, **La semaine** : les sujets qui ont le plus duré.
 
-Chaque sujet comporte un résumé neutre, les points de vue en présence et les liens vers les articles d'origine. Ces articles viennent de 48 médias d'orientations variées.
+Chaque sujet comporte un résumé neutre, un **développement** en parties (faits, contexte, réactions…), des **repères** chiffrés, les points de vue en présence, ce qu'on ne sait pas encore, des définitions Wikipédia, le fil des jours précédents et les liens vers les articles d'origine. Ces articles viennent d'une cinquantaine de médias d'orientations variées.
 
 Tout fonctionne sur les services gratuits de **GitHub**, sans serveur ni NAS :
 
@@ -46,8 +47,8 @@ Dans le dépôt, allez dans **Settings › Secrets and variables › Actions ›
 
 | Nom du secret | Valeur |
 | --- | --- |
-| `MISTRAL_API_KEY` | votre clé Mistral |
 | `GEMINI_API_KEY` | votre clé Gemini |
+| `OPENROUTER_API_KEY` | votre clé OpenRouter (secours) |
 | `GNEWS_API_KEY`, `NEWSDATA_API_KEY`, `GUARDIAN_API_KEY` | facultatifs |
 
 Les secrets ne sont jamais visibles, même dans un dépôt public.
@@ -80,21 +81,44 @@ Le bouton demande à GitHub de lancer une édition tout de suite. Il lui faut un
 
 Le jeton reste sur votre appareil. Il ne permet que de lancer et de suivre les traitements de ce dépôt.
 
+### 8. Garantir l'heure des éditions (recommandé)
+La planification intégrée de GitHub est gratuite mais peu fiable : passages en retard de plusieurs heures, parfois perdus. Un service gratuit extérieur, comme [cron-job.org](https://cron-job.org), peut déclencher l'application à l'heure :
+1. Créez un jeton GitHub comme à l'étape 7 (ou réutilisez le même) : accès à ce seul dépôt, permission **Actions : Read and write**.
+2. Créez un compte gratuit sur cron-job.org, puis cliquez **Create cronjob** :
+   - **URL** : `https://api.github.com/repos/VOTRE-COMPTE/info-du-jour/actions/workflows/infodujour.yml/dispatches`
+   - **Schedule** : toutes les 30 minutes.
+   - Onglet **Advanced** : **Request method** `POST` ; **Request body** `{"ref":"main","inputs":{"mode":"auto"}}` ;
+     **Headers** : `Authorization` = `Bearer VOTRE_JETON`, `Accept` = `application/vnd.github+json`, `Content-Type` = `application/json`.
+3. Cliquez **Test run** : la réponse attendue est un code 200 ou 204.
+
+En mode `auto`, l'application décide elle-même quoi faire (rien, collecte, préparation ou édition). Les deux planifications peuvent coexister sans risque : deux passages rapprochés ne refont pas le même travail.
+
 ---
 
 ## Fonctionnement au quotidien
 
 | Heure (Paris) | Ce qui se passe |
 | --- | --- |
-| 6 h – 22 h, chaque heure | Collecte des flux RSS ; calcul anticipé des vecteurs des nouveaux articles |
-| 15 h et 16 h | Préparation : les résumés IA des sujets qui montent sont rédigés à l'avance (quota réparti) |
-| 17 h 30 | Édition : regroupement, classement, rédaction IA, publication (en ligne vers 17 h 45 – 17 h 55) |
-| 18 h – 22 h, toutes les 30 min | Rattrapage : l'IA est relancée sur les sujets « Sans IA » ; leur pastille disparaît une fois le résumé obtenu |
+| 6 h – 22 h, chaque heure environ | Collecte des flux RSS ; calcul anticipé des vecteurs des nouveaux articles |
+| 7 h | Édition du matin (courte) |
+| 11 h – 18 h, chaque heure environ | Préparation : l'IA rédige les sujets au fil de la journée, quand elle est peu chargée |
+| 18 h | Édition du soir : reprend les sujets prêts, rédige les derniers, relit les Tops, publie |
+| Jusqu'à 22 h | Rattrapage : l'IA est relancée sur les sujets « IA en attente » |
 
-Tous ces horaires se règlent dans `config/reglages.yaml`. Le changement d'heure est géré automatiquement. GitHub peut retarder un déclenchement de quelques minutes. Si le créneau de 17 h 30 est manqué, l'édition est lancée au passage suivant.
+Tous ces horaires se règlent dans `config/reglages.yaml`. Le changement d'heure est géré automatiquement. Une édition due et pas encore parue est produite au premier passage venu, jusqu'à minuit pour celle du soir. Si elle a manqué, l'édition du lendemain matin est complète.
+
+### Ce que fait l'IA
+1. **Tri** : elle vérifie si un sujet concerne la France ou l'international, choisit sa rubrique, repère les doublons et les groupes fourre-tout (redécoupés). L'ordre des sujets, lui, reste calculé.
+2. **Rédaction** : résumé, développement, repères, points de vue, à partir des seuls titres et chapôs des flux RSS.
+3. **Contrôles automatiques** : sources citées, chiffres réellement présents dans les extraits, vocabulaire connoté, équilibre des points de vue. Un passage non conforme est retiré ou redemandé.
+4. **Relecture** des Tops par un second modèle. Le résultat est indiqué en bas de chaque fiche.
+
+La page **Plus › Compteur d'IA** montre les appels utilisés et restants par modèle.
+
+Le texte complet des articles n'est lu que pour les sources ouvertes (`lecture` dans `config/reglages.yaml`). La quasi-totalité des médias refuse la lecture de leurs articles par une IA (robots.txt) ou la réserve aux abonnés : l'application respecte ce choix.
 
 ### Pastilles de traitement
-- **IA** (discrète) : résumé rédigé par l'IA et vérifié automatiquement (sources citées, vocabulaire neutre, points de vue équilibrés).
+- **Aucune pastille** : sujet nouveau, bien couvert et rédigé par l'IA. Seules les exceptions sont signalées.
 - **⏳ IA en attente** : l'IA n'a pas répondu (quota, panne, délai). Un résumé automatique est affiché, et un nouvel essai est programmé.
 - **⚠ Sans IA** : résumé composé d'extraits des articles. Le motif apparaît au survol.
 - Le bandeau **« Traitement IA incomplet : X sujets sur Y »** apparaît quand une partie de l'édition est sans IA. Le bandeau **« IA indisponible »** apparaît quand toute l'édition l'est.
@@ -120,17 +144,17 @@ Les fichiers de configuration se modifient directement sur GitHub (icône crayon
 Dans l'application, les **Réglages** permettent de réordonner ou masquer les rubriques, de choisir des mots-clés suivis et le thème. Ces réglages sont propres à chaque appareil.
 
 ### Édition audio
-Mettez `audio: actif: true` dans `config/reglages.yaml`. Une lecture de l'essentiel et des Tops est alors générée chaque soir par synthèse vocale (Piper, gratuite, sans IA à quota). Elle est proposée en tête d'édition.
+Une lecture de l'essentiel et des cinq premiers sujets de chaque Top est générée à chaque édition par synthèse vocale (Piper, gratuite, sans IA à quota). Elle est proposée sous « L'essentiel » de la page France. Pour la désactiver : `audio: actif: false` dans `config/reglages.yaml`.
 
 ---
 
 ## Coût et limites
-- **Coût : 0 €.** Les dépôts publics ont des minutes GitHub Actions illimitées. Les offres gratuites de Mistral et Gemini suffisent pour environ 10 à 15 appels par édition, car les sujets sont envoyés par lots de 5.
+- **Coût : 0 €.** Les dépôts publics ont des minutes GitHub Actions illimitées. L'offre gratuite de Gemini permet environ 1 100 appels par jour, répartis sur plusieurs modèles ; l'application en utilise une partie (voir le compteur).
 - Les offres gratuites peuvent changer. Si un quota baisse, l'application bascule d'elle-même sur le secours, puis en mode sans IA, sans jamais bloquer l'édition.
 - Les requêtes envoyées aux offres gratuites d'IA peuvent servir à entraîner leurs modèles. Il ne s'agit que d'extraits d'articles publics.
 - Le site est public mais non référencé (`noindex`). Pour le réserver à la famille, placez-le derrière Cloudflare Access (offre gratuite pour quelques utilisateurs).
 - **Droit d'auteur.** L'application affiche des titres et de courts extraits avec lien vers l'article d'origine, comme un lecteur de flux. Elle est prévue pour un usage personnel ou familial. Une diffusion large relèverait du droit voisin des éditeurs de presse.
-- **Maintien de la planification.** GitHub suspend les workflows planifiés d'un dépôt public inactif depuis 60 jours. Le workflow se réactive lui-même chaque jour pour l'éviter. Si GitHub envoie malgré tout un courriel de suspension, cliquez **Enable workflow** dans l'onglet Actions.
+- **Maintien de la planification.** GitHub suspend les workflows planifiés d'un dépôt public inactif depuis 60 jours. Le workflow se réactive lui-même à chaque édition pour l'éviter. Si GitHub envoie malgré tout un courriel de suspension, cliquez **Enable workflow** dans l'onglet Actions.
 
 ## Dépannage
 
@@ -138,7 +162,7 @@ Mettez `audio: actif: true` dans `config/reglages.yaml`. Une lecture de l'essent
 | --- | --- |
 | La page affiche « Aucune édition publiée » | Lancez **Actions › Info du Jour › Run workflow** et vérifiez que Pages utilise « GitHub Actions » |
 | Beaucoup de flux « en échec » dans *Nos sources* | Lancez **Vérifier les flux**, puis corrigez les adresses dans `config/sources.yaml` |
-| Tout est « Sans IA » | Vérifiez les secrets `MISTRAL_API_KEY` et `GEMINI_API_KEY`. Les noms de modèles se changent dans `config/reglages.yaml` › `ia` |
+| Tout est « Sans IA » | Vérifiez le secret `GEMINI_API_KEY`. Les noms de modèles se changent dans `config/reglages.yaml` › `ia` |
 | « Rafraîchir » répond « jeton refusé » | Le jeton a expiré ou n'a pas la permission *Actions : Read and write* sur ce dépôt |
 | Une exécution est en échec | Onglet **Actions** : le détail de chaque étape indique la cause. GitHub vous prévient aussi par courriel |
 
