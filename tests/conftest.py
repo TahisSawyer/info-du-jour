@@ -29,8 +29,10 @@ def fausse_ia(requete_json: dict, bords_par_cle=None) -> dict:
     contenu = requete_json["messages"][1]["content"].split("\n\nTa réponse précédente")[0].split("\n\nRappel")[0]
     donnees = json.loads(contenu)
     if isinstance(donnees, dict) and "sujets" not in donnees:
+        if "paires" in requete_json["messages"][0]["content"]:
+            return {"paires": []}
         if all(k.startswith("G") for k in donnees):  # tri
-            return {k: {"p": "I" if any("Example" in t for t in v) else "F", "r": "politique", "m": False, "d": ""} for k, v in donnees.items()}
+            return {k: {"p": "I" if any("Example" in t for t in v) else "F", "r": "politique", "m": False} for k, v in donnees.items()}
         if all("extraits" in v for v in donnees.values()):  # relecture
             return {k: {"problemes": []} for k in donnees}
     if isinstance(donnees, list):  # essentiel

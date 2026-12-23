@@ -36,13 +36,22 @@ def _format(mode: str, moment: str, date: str) -> tuple[int | None, int | None]:
     return cfg.get("taille_top", 5), cfg.get("sujets_par_rubrique", 3)
 
 
-def _qualifier(sujets: list[dict], articles: list[dict], redacteur, deja: list[dict]) -> int:
+def _echantillon(s: dict, titres: dict, n: int = 6) -> list[str]:
+    pas = max(1, len(s["article_ids"]) // n)
+    return [f"{titres[i][0][:130]} ({titres[i][1]})" for i in s["article_ids"][::pas][:n]]
+
+
+def _titres(articles: list[dict]) -> dict:
+    return {a["id"]: (a["titre"], infos_source(a["source"])["nom"]) for a in articles}
+
+
+def _qualifier(sujets: list[dict], articles: list[dict], redacteur, deja: list[dict], tous: bool = False) -> int:
     """Demande à l'IA le périmètre et la rubrique des sujets les plus importants, en réutilisant les
     réponses déjà obtenues dans la journée. Renvoie le nombre de sujets qualifiés."""
     cfg = reglages()["classement"]
-    titres = {a["id"]: (a["titre"], infos_source(a["source"])["nom"]) for a in articles}
-    candidats = [s for s in sorted(sujets, key=lambda s: -s["score"]) if s["nb_medias"] >= 2 and not s["opinion_seule"]
-                 and "tri" not in s][: cfg.get("tri_ia_max", 150)]
+    titres = _titres(articles)
+    candidats = [s for s in sorted(sujets, key=lambda s: -s["score"]) if "tri" not in s
+                 and (tous or (s["nb_medias"] >= 2 and not s["opinion_seule"]))][: cfg.get("tri_ia_max", 150)]
     a_demander = []
     for s in candidats:
         ids = set(s["article_ids"])
@@ -54,56 +63,67 @@ def _qualifier(sujets: list[dict], articles: list[dict], redacteur, deja: list[d
     if a_demander and redacteur is not None:
         # les groupes voisins sont présentés ensemble : l'IA repère mieux les doublons
         a_demander.sort(key=lambda s: (s["perimetre"], s["rubrique"], -s["score"]))
-        groupes = []
-        for s in a_demander:
-            pas = max(1, len(s["article_ids"]) // 6)
-            groupes.append([f"{titres[i][0][:130]} ({titres[i][1]})" for i in s["article_ids"][::pas][:6]])
+        groupes = [_echantillon(s, titres) for s in a_demander]
         for s, r in zip(a_demander, redacteur.trier(groupes, [r.id for r in rubriques()])):
             if r:
                 s["tri"] = {c: r[c] for c in ("perimetre", "rubrique", "melange")}
-                if r["double"] is not None:
-                    s["double"] = a_demander[r["double"]]["id"]
-                deja.append({"ids": set(s["article_ids"]), "tri": s["tri"], "le": stockage.iso(stockage.maintenant())})
+                deja.append({"ids": set(s["article_ids"]), "tri": s["tri"], "v": 2, "le": stockage.iso(stockage.maintenant())})
     for s in candidats:
         if "tri" in s:
-            s["perimetre"] = s["tri"]["perimetre"]
+            s["perimetre"] = s["tri"]["perimetre"] if s.get("indice_france", True) else "international"
             s["rubrique"] = s["tri"]["rubrique"] or s["rubrique"]
             s["melange"] = s["tri"]["melange"]
     return sum(1 for s in candidats if "tri" in s)
 
 
-def _affiner(articles: list[dict], vecteurs, moteur: str, groupes: list[list[int]], sujets: list[dict], redacteur) -> list[dict]:
-    """Classement par IA (France ou international, rubrique), division des groupes fourre-tout,
-    fusion des doublons. Sans IA, le classement par mots-clés est conservé."""
+def _affiner(articles: list[dict], vecteurs, moteur: str, groupes: list[list[int]], sujets: list[dict], redacteur,
+             choisir=selectionner) -> list[dict]:
+    """Classement par IA (France ou international, rubrique), division des groupes fourre-tout, puis vérification des
+    sujets retenus : chacun est qualifié et ne fait pas double emploi. Sans IA, le classement par mots-clés est conservé."""
     limite = stockage.iso(stockage.maintenant() - timedelta(hours=36))
-    deja = [{**d, "ids": set(d["ids"])} for d in stockage.lire_json("tri.json", []) if d["le"] >= limite]
-    qualifies = _qualifier(sujets, articles, redacteur, deja)
-    par_id = {s["id"]: k for k, s in enumerate(sujets)}
-    maxi = reglages()["regroupement"].get("distance_fusion", 0.5 if moteur == "fastembed" else 0.9)
-    nouveaux, fusions, divisions, absorbes = [list(g) for g in groupes], 0, 0, set()
-    for k, s in enumerate(sujets):
-        j = par_id.get(s.get("double") or "")
-        if j is None or j == k or k in absorbes or j in absorbes or s.get("melange") or sujets[j].get("melange"):
-            continue
-        if proches(nouveaux[j], nouveaux[k], vecteurs, maxi):
-            nouveaux[j] += nouveaux[k]
-            absorbes.add(k)
-            fusions += 1
-    resultat = []
-    for k, g in enumerate(nouveaux):
-        if k in absorbes:
-            continue
-        if sujets[k].get("melange"):
-            morceaux = diviser(g, vecteurs, moteur)
-            divisions += len(morceaux) > 1
-            resultat += morceaux
-        else:
-            resultat.append(g)
-    if fusions or divisions:
+    deja = [{**d, "ids": set(d["ids"])} for d in stockage.lire_json("tri.json", []) if d["le"] >= limite and d.get("v") == 2]
+    position = {a["id"]: k for k, a in enumerate(articles)}
+    _qualifier(sujets, articles, redacteur, deja)
+
+    # 1. groupes fourre-tout : redécoupés avec un seuil plus exigeant
+    resultat, divisions = [], 0
+    for g, s in zip(groupes, sujets):
+        morceaux = diviser(g, vecteurs, moteur) if s.get("melange") else [g]
+        divisions += len(morceaux) > 1
+        resultat += morceaux
+    if divisions:
         sujets = construire_sujets(articles, resultat)
-        qualifies = _qualifier(sujets, articles, redacteur, deja)
+        _qualifier(sujets, articles, redacteur, deja)
+
+    # 2. sujets retenus : tous qualifiés, sans doublon (deux tours au plus)
+    maxi, fusions = reglages()["regroupement"].get("distance_fusion", 0.6) if moteur == "fastembed" else 0.95, 0
+    titres = _titres(articles)
+    for _ in range(3):
+        par_id = {s["id"]: s for s in sujets}
+        retenus = [par_id[i] for i in choisir(sujets)["priorite"]]
+        nouveaux = [s for s in retenus if "tri" not in s]
+        if nouveaux and redacteur is not None and _qualifier(nouveaux, articles, redacteur, deja, tous=True):
+            continue
+        if redacteur is None or fusions:
+            break
+        absorbes: dict[str, str] = {}
+        for a, b in redacteur.doublons([_echantillon(s, titres, 4) for s in retenus]):
+            garde, double = sorted((retenus[a], retenus[b]), key=lambda s: -s["score"])
+            if garde["id"] in absorbes or double["id"] in absorbes or double["id"] in absorbes.values():
+                continue
+            if proches(*[[position[i] for i in s["article_ids"]] for s in (garde, double)], vecteurs, maxi):
+                absorbes[double["id"]] = garde["id"]
+        if not absorbes:
+            break
+        fusions = len(absorbes)
+        groupes_finaux = {s["id"]: [position[i] for i in s["article_ids"]] for s in sujets}
+        for double, garde in absorbes.items():
+            groupes_finaux[garde] += groupes_finaux.pop(double)
+        sujets = construire_sujets(articles, list(groupes_finaux.values()))
+        _qualifier(sujets, articles, redacteur, deja)
     stockage.ecrire_json("tri.json", [{**d, "ids": sorted(d["ids"])} for d in deja][-900:], compact=True)
-    log.info("Classement IA : %s sujets qualifiés, %s fusions, %s groupes divisés", qualifies, fusions, divisions)
+    log.info("Classement IA : %s sujets qualifiés, %s groupes divisés, %s doublons fusionnés",
+             sum(1 for s in sujets if "tri" in s), divisions, fusions)
     return sujets
 
 
@@ -117,16 +137,18 @@ def regrouper_et_classer(mode: str = "edition", declenchement: str = "planifie",
     for g in groupes:
         marquer_reprises([articles[i] for i in g])
     sujets = construire_sujets(articles, groupes)
+    date = heure_paris().date().isoformat()
+    moment = moment or moment_du_jour()
+    tailles = _format(mode, moment, date)
     if sujets and reglages()["ia"].get("actif", True):
         redacteur = Redacteur(echeance=debut + 5 * 60)
         try:
-            sujets = _affiner(articles, vecteurs, moteur, groupes, sujets, redacteur if redacteur.fournisseurs else None)
+            sujets = _affiner(articles, vecteurs, moteur, groupes, sujets, redacteur if redacteur.fournisseurs else None,
+                              choisir=lambda l: selectionner(l, *tailles))
         except Exception as exc:  # le classement par IA est une amélioration : jamais bloquant
             log.warning("Classement IA ignoré : %s", exc)
         redacteur.terminer()
-    date = heure_paris().date().isoformat()
-    moment = moment or moment_du_jour()
-    selection = selectionner(sujets, *_format(mode, moment, date))
+    selection = selectionner(sujets, *tailles)
     par_article = {a["id"]: a for a in articles}
     par_sujet = {s["id"]: s for s in sujets}
     cfg = reglages()["classement"]
@@ -136,7 +158,7 @@ def regrouper_et_classer(mode: str = "edition", declenchement: str = "planifie",
         s = par_sujet[sid]
         s["sources"] = sources_du_sujet(s, par_article, cfg.get("sources_tops", 12) if sid in tops else cfg.get("sources_affichees", 8))
         s["source_unique"] = s["nb_medias"] == 1
-        for c in ("tri", "double", "melange"):
+        for c in ("tri", "melange", "indice_france"):
             s.pop(c, None)
         retenus[sid] = s
     suivi.rattacher(list(retenus.values()), date)
@@ -280,10 +302,14 @@ def rediger() -> dict:
     # relecture des Tops nouvellement rédigés par un second modèle, s'il reste du temps
     relus = 0
     if cfg["ia"].get("relecture", True) and redacteur.fournisseurs and redacteur._temps_restant() > 150:
-        neufs = [s for s in a_rediger["tops"] if s.get("statut_ia") == "ia"]
+        neufs = [s for s in (sujets[i] for i in ids_tops) if s.get("statut_ia") == "ia" and not s.get("relecture")
+                 and s.get("developpement") is not None]
         marge = redacteur.echeance
         redacteur.echeance = marge - 90  # on garde du temps pour l'essentiel
         relus = redacteur.relire(neufs)
+        for s in neufs:
+            if s.get("relecture"):  # la version relue remplace celle du cache
+                s.pop("reutilise", None)
         redacteur.echeance = marge
     try:
         encyclo.completer([sujets[i] for i in ordre if sujets[i].get("statut_ia") == "ia"])

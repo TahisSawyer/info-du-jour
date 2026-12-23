@@ -90,9 +90,14 @@ censés traiter d'un même événement. Pour chacun, indique :
 - "p" : "F" si l'événement concerne d'abord la France (lieu, personnalités, institutions, entreprises, clubs ou
   société française), sinon "I" ;
 - "r" : la rubrique la plus juste parmi RUBRIQUES (guerres, diplomatie et relations entre États : politique) ;
-- "m" : true si les titres mélangent des événements sans rapport entre eux (« fourre-tout »), sinon false ;
-- "d" : l'identifiant d'un autre groupe de la liste qui traite exactement du même événement, sinon "".
-Réponds uniquement avec un objet JSON contenant tous les identifiants : {"G1": {"p": "F", "r": "politique", "m": false, "d": ""}, "G2": {...}}"""
+- "m" : true si les titres mélangent des événements sans rapport entre eux (« fourre-tout »), sinon false. Plusieurs
+  angles, réactions ou étapes d'une même affaire ne sont pas un mélange.
+Réponds uniquement avec un objet JSON contenant tous les identifiants : {"G1": {"p": "F", "r": "politique", "m": false}, "G2": {...}}"""
+
+CONSIGNE_DOUBLONS = """Tu es documentaliste dans une agence de presse. Voici les sujets retenus pour une édition, chacun
+avec quelques titres d'articles. Repère les sujets qui traitent du même événement ou de la même affaire et qui feraient
+double emploi pour un lecteur. Deux sujets seulement proches par le thème ou le pays ne sont pas des doublons.
+Réponds uniquement avec un objet JSON : {"paires": [["G2", "G9"], ...]} (liste vide s'il n'y en a pas)."""
 
 CONSIGNE_RELECTURE = """Tu es relecteur dans une agence de presse, chargé de la fiabilité et de la neutralité. Pour chaque
 sujet, compare la synthèse aux extraits des sources. Signale uniquement les problèmes réels et importants :
@@ -416,6 +421,7 @@ class Redacteur:
                     delai=float(f.get("delai_reponse_s", self.delai_reponse))))
         self.client = httpx.Client(timeout=httpx.Timeout(40, connect=15))
         self.compteur = Compteur()
+        self.exclus: set[str] = set()     # modèles à ne pas utiliser pour l'appel en cours
         self.bilan = {"appels": 0, "rejets": 0, "fournisseurs": {}}
         self.dernier_motif = "indisponible"
 
@@ -573,7 +579,7 @@ class Redacteur:
 
     def _candidats(self, f: Fournisseur, niveau: str) -> list[str]:
         def utilisable(m: str) -> bool:
-            return m not in f.modeles_refuses and not self.compteur.est_epuise(f.nom, m)
+            return m not in f.modeles_refuses and m not in self.exclus and not self.compteur.est_epuise(f.nom, m)
 
         configures = f.modeles.get(niveau) or f.modeles.get("rubriques") or f.modeles.get("tops") or []
         voulus = [m for m in configures if utilisable(m) and (not f.gratuit_seulement or m.endswith(":free"))]
@@ -757,7 +763,7 @@ class Redacteur:
 
     def trier(self, groupes: list[list[str]], rubriques: list[str], taille: int = 25) -> list[dict | None]:
         """Qualifie des groupes d'articles d'après leurs titres : France ou international, rubrique,
-        groupe fourre-tout, doublon. Renvoie une liste parallèle (None si l'IA n'a pas répondu)."""
+        groupe fourre-tout. Renvoie une liste parallèle (None si l'IA n'a pas répondu)."""
         resultat: list[dict | None] = [None] * len(groupes)
         consigne = CONSIGNE_TRI.replace("RUBRIQUES", ", ".join(rubriques))
         for debut in range(0, len(groupes), taille):
@@ -768,20 +774,38 @@ class Redacteur:
                 r = reponse.get(f"G{debut + k + 1}")
                 if not r or r.get("p") not in ("F", "I"):
                     continue
-                double = re.fullmatch(r"G(\d+)", str(r.get("d") or ""))
-                j = int(double[1]) - 1 if double else -1
                 resultat[debut + k] = {"perimetre": "france" if r["p"] == "F" else "international",
                                        "rubrique": r.get("r") if r.get("r") in rubriques else None,
-                                       "melange": r.get("m") is True,
-                                       "double": j if debut <= j < debut + len(lot) and j != debut + k else None}
+                                       "melange": r.get("m") is True}
         return resultat
+
+    def doublons(self, groupes: list[list[str]]) -> list[tuple[int, int]]:
+        """Paires de sujets qui font double emploi dans une même édition (indices dans la liste)."""
+        if len(groupes) < 2 or not self.actif or not self.disponible() or self._temps_restant() <= 0:
+            return []
+        message = json.dumps({f"G{k + 1}": t for k, t in enumerate(groupes)}, ensure_ascii=False)
+        try:
+            reponse, _, _ = self.demander("tri", CONSIGNE_DOUBLONS, message)
+        except Exception as exc:  # contrôle facultatif
+            log.info("Recherche de doublons impossible : %s", exc)
+            return []
+        paires = []
+        for p in (reponse.get("paires") if isinstance(reponse, dict) else reponse) or []:
+            nombres = [re.fullmatch(r"G(\d+)", str(x)) for x in p] if isinstance(p, list) and len(p) == 2 else [None]
+            if all(nombres):
+                a, b = sorted(int(n[1]) - 1 for n in nombres)
+                if 0 <= a < b < len(groupes):
+                    paires.append((a, b))
+        return paires
 
     def relire(self, sujets: list[dict], taille: int = 3) -> int:
         """Fait relire les sujets par un second modèle. Un problème signalé entraîne une nouvelle rédaction ;
         à défaut, la réserve du relecteur est affichée. Renvoie le nombre de sujets relus."""
         relus = 0
+        sujets = sorted(sujets, key=lambda s: s.get("ia_modele", ""))  # un lot = un même rédacteur, si possible
         for debut in range(0, len(sujets), taille):
             lot = sujets[debut: debut + taille]
+            self.exclus = {s.get("ia_modele", "").split(" · ")[-1] for s in lot}  # jamais relu par son rédacteur
             entree = {}
             for k, s in enumerate(lot, 1):
                 entree[f"T{k}"] = {
@@ -789,6 +813,7 @@ class Redacteur:
                     "synthese": {"titre": s["titre"], "resume": s["resume"], "developpement": s.get("developpement", []),
                                  "points_de_vue": s.get("points_de_vue", [])}}
             reponse, modele = self._identifiants("relecture", CONSIGNE_RELECTURE, json.dumps(entree, ensure_ascii=False), "T")
+            self.exclus = set()
             for k, s in enumerate(lot, 1):
                 r = reponse.get(f"T{k}")
                 if r is None or not isinstance(r.get("problemes", []), list):

@@ -73,7 +73,7 @@ ia:
         tops: [gemini-4-hydrogen, gemini-3.8-flash, gemini-3.6-flash, gemini-3.7-flash, gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite]
         rubriques: [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.7-flash, gemini-3.5-flash, gemini-3.6-flash]
         tri: [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-31b-it]
-        relecture: [gemma-4-31b-it, gemini-3.1-flash-lite, gemini-3.5-flash-lite]
+        relecture: [gemini-3.1-flash-lite, gemini-3.5-flash-lite, gemma-4-31b-it]
       quotas_jour: {gemini-4-hydrogen: 20, gemini-3.8-flash: 20, gemini-3.7-flash: 20, gemini-3.6-flash: 20, gemini-3.5-flash: 20, gemini-3.5-flash-lite: 500, gemini-3.1-flash-lite: 500}
       parametres: {reasoning_effort: low}   # réflexion courte : réponses plus rapides (retiré si refusé)
       sans_parametres: [gemma-4-31b-it]

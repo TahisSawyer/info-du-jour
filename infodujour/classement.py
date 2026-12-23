@@ -85,6 +85,17 @@ def _perimetre(articles: list[dict], medias: list[dict]) -> str:
     return "france" if score_fr > score_int else "international"
 
 
+def _indice_france(articles: list[dict], medias: list[dict]) -> bool:
+    """Au moins un signe concret que le sujet concerne la France (garde-fou du classement par IA)."""
+    if all(m["region"] == "france" for m in medias):
+        return True
+    for a in articles:
+        texte = normaliser_mots(a["titre"] + " " + a["chapo"])
+        if any(contient_terme(texte, m) for m in _MOTS_FRANCE):
+            return True
+    return False
+
+
 def _rubrique(articles: list[dict]) -> str:
     scores: Counter = Counter()
     for a in articles:
@@ -142,6 +153,7 @@ def construire_sujets(articles: list[dict], groupes: list[list[int]]) -> list[di
             "fraicheur": round(0.5 ** (age_h / demi_vie), 3),
             "reprise_ext": round(part_autre, 3),
             "perimetre": perimetre,
+            "indice_france": _indice_france(arts, medias),
             "rubrique": _rubrique(arts),
             "debat": _debat(arts, bords),
             "opinion_seule": all(a.get("opinion") for a in arts),
@@ -155,10 +167,15 @@ def construire_sujets(articles: list[dict], groupes: list[list[int]]) -> list[di
 
 
 def _scorer(sujets: list[dict]) -> None:
+    """Score d'importance. La couverture est mesurée sur une échelle logarithmique : passer de 3 à 13 médias compte
+    beaucoup, de 25 à 35 beaucoup moins (sinon un seul événement hors norme écrase tous les autres). La diversité ne
+    compte pleinement qu'à partir de 6 médias : trois médias de trois bords ne prouvent pas une large couverture."""
     p = reglages()["classement"]["poids"]
     cmax = max((s["couverture_effective"] for s in sujets), default=1) or 1
     for s in sujets:
-        s["score"] = round(p["couverture"] * s["couverture_effective"] / cmax + p["diversite"] * s["diversite"]
+        couverture = math.log1p(s["couverture_effective"]) / math.log1p(cmax)
+        diversite = s["diversite"] * min(1.0, s["nb_medias"] / 6)
+        s["score"] = round(p["couverture"] * couverture + p["diversite"] * diversite
                            + p["fraicheur"] * s["fraicheur"] + p["reprise"] * s["reprise_ext"], 4)
 
 

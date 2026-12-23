@@ -555,13 +555,12 @@ def test_fourre_tout_divise_et_doublons_fusionnes(etat):
     v[2], v[6] = np.eye(4)[0], np.eye(4)[0]
 
     class FauxRedacteur:
-        fournisseurs = [1]
         def trier(self, g, rubriques):
-            r = [{"perimetre": "france", "rubrique": "sport", "melange": len(t) == 4, "double": None} for t in g]
+            return [{"perimetre": "france", "rubrique": "sport", "melange": len(t) == 4} for t in g]
+
+        def doublons(self, g):
             petits = [k for k, t in enumerate(g) if len(t) == 2]
-            if len(petits) >= 2 and len(g) == 3:
-                r[petits[1]]["double"] = petits[0]
-            return r
+            return [(petits[0], petits[1])] if len(petits) == 2 else []
 
     sujets = _affiner(arts, v, "fastembed", groupes, construire_sujets(arts, groupes), FauxRedacteur())
     tailles = sorted(len(s["article_ids"]) for s in sujets)
