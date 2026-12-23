@@ -318,8 +318,8 @@ def rediger() -> dict:
     # relecture des Tops nouvellement rédigés par un second modèle, s'il reste du temps
     relus = 0
     if cfg["ia"].get("relecture", True) and redacteur.fournisseurs and redacteur._temps_restant() > 150:
-        neufs = [s for s in (sujets[i] for i in ids_tops) if s.get("statut_ia") == "ia" and not s.get("relecture")
-                 and s.get("developpement") is not None]
+        neufs = [s for s in (sujets[i] for i in ids_tops) if s.get("statut_ia") == "ia"
+                 and (s.get("relecture") or {}).get("statut") in (None, "reserve") and s.get("developpement") is not None]
         _retrouver_extraits(neufs)
         marge = redacteur.echeance
         redacteur.echeance = marge - 90  # on garde du temps pour l'essentiel
