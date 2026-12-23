@@ -148,7 +148,7 @@ function blocInconnues(s) {
 }
 function blocNotions(s) {
   if (!s.notions?.length) return "";
-  return `<section class="bloc"><h2>Pour comprendre</h2>${s.notions.map((n) => `<p class="notion"><strong>${esc(n.terme)}</strong> ${esc(n.texte)}
+  return `<section class="bloc"><h2>Pour comprendre</h2>${s.notions.map((n) => `<p class="notion"><strong>${esc(n.terme)}.</strong> ${esc(n.texte)}
     <a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Wikipédia</a></p>`).join("")}</section>`;
 }
 function blocFil(s) {
@@ -607,7 +607,7 @@ function pageIA() {
     <p class="intro">Appels gratuits utilisés aujourd'hui, relevés à ${heure(c.genere_le)}. Un appel rédige 2 ou 3 sujets.</p>
     ${c.fournisseurs.map((f) => `<section class="bloc"><h2>${esc(f.nom)}</h2>
       ${f.quota_total ? `<p class="ia-total"><strong>${Math.round((100 * f.utilises_total) / f.quota_total)} %</strong> utilisés : ${f.utilises_total} appel${f.utilises_total > 1 ? "s" : ""} sur ${f.quota_total}. Remise à zéro ${NOMS_FUSEAUX[f.fuseau] || "chaque jour"}.</p>` : ""}
-      ${f.modeles.map(jauge).join("")}</section>`).join("")}
+      ${f.modeles.filter((m) => m.utilises || m.quota).map(jauge).join("")}</section>`).join("")}
     <section class="bloc"><h2>Derniers jours</h2><div class="ia-histo">${[...c.historique].reverse().map((h) => `<div class="eq-ligne"><span class="eq-date">${dateCourte(h.jour)}</span>
       <span class="ia-barre"><span class="ia-ok" style="width:${(100 * h.ok) / maxi}%"></span><span class="ia-ko" style="width:${(100 * (h.sature + h.erreur)) / maxi}%"></span></span><span>${h.ok}</span></div>`).join("")}</div>
       <p class="aide">En couleur : appels réussis. En gris : appels sans réponse (modèle saturé ou erreur).</p></section>
