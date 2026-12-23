@@ -136,6 +136,8 @@ def documenter(sujets: list[dict], redacteur, client: httpx.Client | None = None
             total += 1
             if len(ajoutees) >= maxi:
                 break
+        if ajoutees:
+            log.info("Contexte : %s <- %s", s["sources"][0]["titre"][:60], ", ".join(ajoutees))
     log.info("Rappels de contexte : %s fiches Wikipédia pour %s sujets", total, len(sujets))
     return total
 

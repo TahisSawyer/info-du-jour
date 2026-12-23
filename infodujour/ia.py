@@ -51,6 +51,8 @@ Règles de fond :
 6. Si un extrait ne parle pas du même événement que les autres, ignore-le.
 7. Les extraits de type « encyclopédie » servent uniquement au contexte (qui est qui, rappel historique, fonctionnement
    d'une institution), avec leur référence. Ils peuvent être dépassés : ne les utilise jamais pour les faits du jour.
+   Quand "rappels" liste de tels extraits, la partie « Le contexte » contient une à trois phrases qui en tirent ce qui aide
+   le lecteur à comprendre le sujet et que les articles ne disent pas ; ignore l'extrait s'il est sans rapport.
 
 Règles de forme, pour chaque sujet :
 - "titre" : factuel et précis (qui, quoi), 12 mots au plus, sans point d'exclamation ni question.
@@ -317,6 +319,9 @@ def nettoyer_complements(sortie: SortieSujet, sujet: dict) -> dict:
             "notions": [n for n in sortie.notions if 2 < len(n) < 90][:3], "_retires": retires}
 
 
+# à augmenter quand la consigne de rédaction change : les Tops du cache écrits avec l'ancienne sont rédigés à nouveau
+VERSION_CONSIGNE = 2
+
 # champs rédigés par l'IA : mêmes champs dans le cache, la relecture et la reprise d'un résumé préparé
 CHAMPS_IA = ("titre", "resume", "controverse", "points_de_vue", "par_bord", "limites", "evolution", "ia_modele",
              "developpement", "reperes", "inconnues", "notions", "relecture", "sources")
@@ -373,6 +378,9 @@ def entree_ia(sujet: dict, cle_locale: str, niveau: str = "tops") -> dict:
     entree = {"id": cle_locale, "niveau": "complet" if niveau == "tops" else "developpe", "sources": extraits}
     if sujet.get("debat"):
         entree["debat_probable"] = True
+    rappels = [e["cle"] for e in extraits if e["type"] == "encyclopédie"]
+    if rappels:
+        entree["rappels"] = rappels
     resume_precedent = (sujet.get("precedent") or {}).get("resume")
     if resume_precedent:
         entree["resume_precedent"] = resume_precedent[:600]

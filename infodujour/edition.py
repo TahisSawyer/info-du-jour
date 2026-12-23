@@ -10,7 +10,7 @@ from datetime import timedelta
 from . import encyclo, extraction, stockage, suivi
 from .classement import (construire_sujets, fenetre_articles, infos_source, selectionner, sources_du_sujet)
 from .config import BORD, ORIENTATIONS, LIBELLES_ORIENTATION, reglages, rubriques, sources
-from .ia import CHAMPS_IA, MOTIFS, Redacteur
+from .ia import CHAMPS_IA, MOTIFS, VERSION_CONSIGNE, Redacteur
 from .regroupement import diviser, marquer_reprises, proches, regrouper
 from .temps import _hhmm, heure_paris
 from .vecteurs import vectoriser
@@ -205,6 +205,8 @@ def _reutiliser(sujet: dict, cache: list[dict], niveau: str = "rubriques") -> bo
         anciens = set(c["article_ids"])
         if niveau == "tops" and c.get("niveau", "tops") != "tops" or c.get("developpement") is None:
             continue
+        if niveau == "tops" and c.get("consigne", 1) != VERSION_CONSIGNE:
+            continue
         # tolérance proportionnelle : 3 nouveaux articles pour un petit sujet, 15 % pour un très gros
         nouveaux_max = max(cfg.get("reutilisation_nouveaux_max", 3), round(0.15 * len(ids)))
         if _jaccard(ids, anciens) >= cfg.get("reutilisation_jaccard", 0.7) and len(ids - anciens) <= nouveaux_max:
@@ -247,7 +249,7 @@ def _memoriser_cache(sujets: list[dict], ids_tops=()) -> None:
     nouvelles = {cle(s["article_ids"], n) for s, n in a_ranger}
     cache = [c for c in cache if cle(c["article_ids"], c.get("niveau", "tops")) not in nouvelles]  # version plus récente
     for s, niveau in a_ranger:
-        entree = {k: s.get(k) for k in CHAMPS_IA} | {"article_ids": s["article_ids"], "niveau": niveau,
+        entree = {k: s.get(k) for k in CHAMPS_IA} | {"article_ids": s["article_ids"], "niveau": niveau, "consigne": VERSION_CONSIGNE,
                                                      "cree_le": stockage.iso(stockage.maintenant())}
         entree["sources"] = [{k: v for k, v in x.items() if k != "extrait"} for x in s["sources"]]
         cache.append(entree)

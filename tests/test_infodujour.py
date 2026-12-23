@@ -647,6 +647,7 @@ def test_fiches_wikipedia_pour_le_contexte(etat):
     sujet = {"id": "s1", "titre": "T", "resume": "", "sources": [dict(src)]}
     assert encyclo.documenter([sujet], R(), httpx.Client(transport=httpx.MockTransport(gestion))) == 1
     assert entree_ia(sujet, "T1")["sources"][1]["type"] == "encyclopédie"
+    assert entree_ia(sujet, "T1")["rappels"] == ["S2"]
     sortie = SortieSujet(id="T1", titre="Un rapport de la Cour des comptes", resume="La Cour des comptes publie un rapport critique [S1]. Elle a été créée en 1807 [S2].", limites="Une seule sensibilité.")
     assert valider(sortie, sujet) == []
     appliquer(sujet, sortie, "x", "y")
