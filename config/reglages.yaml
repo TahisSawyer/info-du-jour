@@ -76,6 +76,7 @@ ia:
         relecture: [gemma-4-31b-it, gemini-3.1-flash-lite]
       quotas_jour: {gemini-4-hydrogen: 20, gemini-3.8-flash: 20, gemini-3.7-flash: 20, gemini-3.6-flash: 20, gemini-3.5-flash: 20, gemini-3.5-flash-lite: 500, gemini-3.1-flash-lite: 500}
       parametres: {reasoning_effort: low}   # réflexion courte : réponses plus rapides (retiré si refusé)
+      sans_parametres: [gemma-4-31b-it]
     # Secours gratuit : Groq (facultatif ; 100 requêtes par jour et par modèle depuis le 14/12/2026)
     - nom: Groq
       url: https://api.groq.com/openai/v1/chat/completions
@@ -91,6 +92,9 @@ ia:
       intervalle_s: 4
       gratuit_seulement: true
       quota_jour_total: 50
+      secours: true                # modèles souvent saturés et lents : sollicités en dernier recours
+      usages: [tops, rubriques]
+      delai_reponse_s: 60
       modeles: {tops: [nvidia/nemotron-3-ultra-550b-a55b:free, z-ai/glm-5.3:free], rubriques: [nvidia/nemotron-3-ultra-550b-a55b:free, google/gemma-4-31b-it:free]}
     # Facultatif et payant à l'usage : utilisé seulement si la clé MISTRAL_API_KEY est fournie
     - nom: Mistral

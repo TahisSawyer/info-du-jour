@@ -309,7 +309,8 @@ def appliquer(sujet: dict, sortie: SortieSujet, fournisseur: str, modele: str) -
     sujet["titre"] = sortie.titre.strip().rstrip(".")
     sujet["resume"] = sortie.resume.strip()
     sujet["controverse"] = sortie.controverse
-    sujet["points_de_vue"] = [p.model_dump() for p in sortie.points_de_vue] if sortie.controverse else []
+    sujet["points_de_vue"] = [{**p.model_dump(), "synthese": re.sub(r"\s*" + _REFS.pattern, "", p.synthese).strip()}
+                              for p in sortie.points_de_vue] if sortie.controverse else []
     # une limite n'est signalée que si toutes les sources sont réellement du même bord
     sujet["limites"] = sortie.limites.strip() if len({s["bord"] for s in sujet["sources"]}) == 1 else ""
     sujet["evolution"] = sortie.evolution.strip() if sujet.get("precedent") else ""
@@ -382,6 +383,10 @@ class Fournisseur:
     intervalles: dict = field(default_factory=dict)     # intervalle propre à un modèle
     derniers_appels: dict = field(default_factory=dict)
     pauses: dict = field(default_factory=dict)          # modèle saturé : mis de côté jusqu'à cette heure
+    echecs: dict = field(default_factory=dict)          # échecs consécutifs par modèle (pause de plus en plus longue)
+    usages: list = field(default_factory=list)          # usages autorisés (vide : tous)
+    secours: bool = False                               # sollicité seulement si les autres fournisseurs ont échoué
+    delai: float = 0.0                                  # durée maximale d'une réponse
 
 
 class ErreurIA(Exception):
@@ -406,8 +411,10 @@ class Redacteur:
                 self.fournisseurs.append(Fournisseur(
                     f["nom"], f["url"], cle, f.get("intervalle_s", 2), f["modeles"],
                     extra=dict(f.get("parametres", {}) or {}), intervalles=dict(f.get("intervalles_s", {}) or {}),
-                    gratuit_seulement=bool(f.get("gratuit_seulement", False))))
-        self.client = httpx.Client(timeout=httpx.Timeout(60, connect=15))
+                    gratuit_seulement=bool(f.get("gratuit_seulement", False)), sans_extra=set(f.get("sans_parametres", [])),
+                    usages=list(f.get("usages", [])), secours=bool(f.get("secours", False)),
+                    delai=float(f.get("delai_reponse_s", self.delai_reponse))))
+        self.client = httpx.Client(timeout=httpx.Timeout(50, connect=15))
         self.compteur = Compteur()
         self.bilan = {"appels": 0, "rejets": 0, "fournisseurs": {}}
         self.dernier_motif = "indisponible"
@@ -447,9 +454,15 @@ class Redacteur:
         self.compteur.sauver()
 
     # ---------------------------------------------------------------- appels
+    @staticmethod
+    def _mettre_en_pause(f: Fournisseur, modele: str, secondes: float) -> None:
+        """Une saturation dure souvent quelques secondes : pause courte d'abord, puis doublée à chaque échec."""
+        n = f.echecs[modele] = f.echecs.get(modele, 0) + 1
+        f.pauses[modele] = time.time() + min(secondes * 2 ** (n - 1), 600)
+
     def _envoyer(self, f: Fournisseur, corps: dict) -> tuple[int, httpx.Headers, str]:
         """Envoi avec une limite de durée totale (certains services gardent la connexion ouverte sans répondre)."""
-        limite = time.time() + min(self.delai_reponse, max(self._temps_restant(), 20))
+        limite = time.time() + min(f.delai or self.delai_reponse, max(self._temps_restant(), 20))
         morceaux = []
         with self.client.stream("POST", f.url, json=corps, headers={"Authorization": f"Bearer {f.cle}"}) as r:
             for m in r.iter_bytes():
@@ -484,7 +497,7 @@ class Redacteur:
                 log.warning("%s · %s : erreur réseau %s", f.nom, modele, exc)
                 self._erreur(f"{f.nom} sans réponse")
                 self.compteur.compter(f.nom, modele, "sature")
-                f.pauses[modele] = time.time() + 300
+                self._mettre_en_pause(f, modele, 240)
                 raise ErreurIA("surcharge", str(exc))
             if statut == 429:
                 self._erreur(f"{f.nom} HTTP 429")
@@ -515,7 +528,7 @@ class Redacteur:
                 f.modeles_refuses.add(modele)
                 raise ErreurIA("modele", texte[:300])
             if statut >= 500:
-                f.pauses[modele] = time.time() + 45
+                self._mettre_en_pause(f, modele, 20)
                 raise ErreurIA("surcharge", f"HTTP {statut}")
             usage = {}
             try:
@@ -531,6 +544,7 @@ class Redacteur:
                 self.compteur.compter(f.nom, modele, "erreur", usage)
                 raise ErreurIA("format", str(exc))
             self.compteur.compter(f.nom, modele, "ok", usage)
+            f.echecs.pop(modele, None)
             m = self.bilan.setdefault("modeles", {})
             m[modele] = m.get(modele, 0) + 1
             return resultat
@@ -599,21 +613,29 @@ class Redacteur:
         return auto[:3]
 
     def demander(self, niveau: str, systeme: str, contenu: str):
-        """Essaie chaque fournisseur et chaque modèle autorisé ; lève ErreurIA si tous échouent.
-        Un modèle saturé est mis de côté quelques secondes et le suivant prend le relais aussitôt."""
+        """Essaie chaque modèle autorisé, sans insister sur un modèle saturé : le suivant prend le relais aussitôt.
+        Si tous sont saturés, on patiente quelques secondes (les pics sont brefs) et on recommence, deux fois.
+        Les fournisseurs « secours » (lents) ne sont sollicités qu'ensuite. Lève ErreurIA si tout échoue."""
         derniere = ErreurIA("indisponible")
-        for tour in (1, 2):
-            for f in self.fournisseurs:
-                if f.epuise or f.hors_service:
+        principaux = [f for f in self.fournisseurs if not f.secours]
+        secours = [f for f in self.fournisseurs if f.secours]
+        etapes = [(principaux, 0), (principaux, 10), (principaux, 25)] if principaux else []
+        etapes += [(secours, 0)] if secours else []
+        for tour, (groupe, attente) in enumerate(etapes):
+            actifs = [f for f in groupe if not f.epuise and not f.hors_service and (not f.usages or niveau in f.usages)]
+            essais = {f.nom: self._candidats(f, niveau) for f in actifs}
+            if attente and any(essais.values()):
+                if self._temps_restant() < attente + 40:
                     continue
-                candidats = self._candidats(f, niveau)
-                if not candidats and (f.modeles_refuses or f.disponibles):
-                    f.epuise = niveau in ("tops", "rubriques") and not self._candidats(f, "rubriques")
-                    derniere = ErreurIA("quota")
+                time.sleep(attente)
+            for f in actifs:
+                if not essais[f.nom]:
+                    if f.modeles_refuses or f.disponibles:
+                        f.epuise = not self._candidats(f, "rubriques") and not self._candidats(f, "tops")
+                        derniere = ErreurIA("quota")
                     continue
-                for modele in candidats:
-                    en_pause = f.pauses.get(modele, 0) > time.time()
-                    if en_pause and (tour == 1 or f.gratuit_seulement):
+                for modele in essais[f.nom]:
+                    if modele in f.modeles_refuses or f.pauses.get(modele, 0) > time.time():
                         continue
                     try:
                         return self._appeler(f, modele, systeme, contenu), f.nom, modele
@@ -624,13 +646,6 @@ class Redacteur:
                             raise
                         if f.hors_service:
                             break
-            if tour == 1:
-                if derniere.nature == "quota" and all(f.epuise or f.hors_service or f.modeles_refuses for f in self.fournisseurs) \
-                        and not any(self._candidats(f, niveau) for f in self.fournisseurs if not f.epuise and not f.hors_service):
-                    break
-                if self._temps_restant() < 45:
-                    break
-                time.sleep(12)
         self.dernier_motif = {"quota": "quota", "delai": "delai"}.get(derniere.nature, "indisponible")
         raise derniere
 

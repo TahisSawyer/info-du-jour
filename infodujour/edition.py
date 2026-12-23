@@ -175,7 +175,7 @@ def _reutiliser(sujet: dict, cache: list[dict], niveau: str = "rubriques") -> bo
     ids = set(sujet["article_ids"])
     for c in reversed(cache):
         anciens = set(c["article_ids"])
-        if niveau == "tops" and c.get("niveau", "tops") != "tops":
+        if niveau == "tops" and c.get("niveau", "tops") != "tops" or c.get("developpement") is None:
             continue
         # tolérance proportionnelle : 3 nouveaux articles pour un petit sujet, 15 % pour un très gros
         nouveaux_max = max(cfg.get("reutilisation_nouveaux_max", 3), round(0.15 * len(ids)))
@@ -211,14 +211,18 @@ def _memoriser_cache(sujets: list[dict], ids_tops=()) -> None:
     cache = stockage.lire_json("cache_resumes.json", [])
     limite = stockage.iso(stockage.maintenant() - timedelta(hours=30))
     cache = [c for c in cache if c["cree_le"] >= limite]
-    connus = {(frozenset(c["article_ids"]), c.get("niveau", "tops")) for c in cache}
-    for s in sujets:
-        niveau = "tops" if s["id"] in ids_tops else "rubriques"
-        if s.get("statut_ia") == "ia" and not s.get("reutilise") and (frozenset(s["article_ids"]), niveau) not in connus:
-            entree = {k: s.get(k) for k in CHAMPS_IA} | {"article_ids": s["article_ids"], "niveau": niveau,
-                                                         "cree_le": stockage.iso(stockage.maintenant())}
-            entree["sources"] = [{k: v for k, v in x.items() if k != "extrait"} for x in s["sources"]]
-            cache.append(entree)
+    def cle(ids, niveau):
+        return frozenset(ids), niveau
+
+    a_ranger = [(s, "tops" if s["id"] in ids_tops else "rubriques") for s in sujets
+                if s.get("statut_ia") == "ia" and not s.get("reutilise")]
+    nouvelles = {cle(s["article_ids"], n) for s, n in a_ranger}
+    cache = [c for c in cache if cle(c["article_ids"], c.get("niveau", "tops")) not in nouvelles]  # version plus récente
+    for s, niveau in a_ranger:
+        entree = {k: s.get(k) for k in CHAMPS_IA} | {"article_ids": s["article_ids"], "niveau": niveau,
+                                                     "cree_le": stockage.iso(stockage.maintenant())}
+        entree["sources"] = [{k: v for k, v in x.items() if k != "extrait"} for x in s["sources"]]
+        cache.append(entree)
     stockage.ecrire_json("cache_resumes.json", cache[-400:], compact=True)
 
 
@@ -287,7 +291,7 @@ def rediger() -> dict:
         log.warning("Définitions ignorées : %s", exc)
     for i in ordre:  # seules des définitions vérifiées sont conservées
         sujets[i]["notions"] = [n for n in sujets[i].get("notions") or [] if isinstance(n, dict)]
-    _memoriser_cache([s for s in (sujets[i] for i in ordre)], ids_tops)
+    _memoriser_cache([sujets[i] for i in ordre], ids_tops)
     if travail["mode"] != "preparation":
         repris = [s for s in restants if _reutiliser_approche(s, cache)]
         reutilises += len(repris)

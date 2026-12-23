@@ -448,7 +448,7 @@ def test_double_eclairage_conserve_dans_le_cache(etat):
 def test_version_courte_non_reprise_dans_les_tops(etat):
     from infodujour.edition import _reutiliser
 
-    cache = [{"article_ids": ["a1", "a2"], "niveau": "rubriques", "titre": "T", "resume": "R", "sources": [], "cree_le": "2026-12-23T10:00:00Z"}]
+    cache = [{"article_ids": ["a1", "a2"], "niveau": "rubriques", "titre": "T", "resume": "R", "developpement": [], "sources": [], "cree_le": "2026-12-23T10:00:00Z"}]
     assert not _reutiliser({"article_ids": ["a1", "a2"]}, cache, "tops")
     assert _reutiliser({"article_ids": ["a1", "a2"]}, cache, "rubriques")
 
