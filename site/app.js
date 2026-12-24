@@ -342,12 +342,12 @@ function pointsEssentiel(e, perimetre) {
 // la une du journal : la ville, la feuille et le titre (pages France et International)
 function laUne() {
   const e = etat.edition;
-  return `<div class="ciel" aria-hidden="true"><svg class="ville"><use href="#ville"/></svg>
+  return `<div class="ciel" aria-hidden="true"><svg class="ville"><use href="#ville"/></svg><svg class="ville ville-2"><use href="#ville"/></svg>
       <svg class="feuilles" viewBox="0 0 400 40" preserveAspectRatio="none"><path class="f3" d="M0 30 400 0V40H0Z"/><path class="f2" d="M0 28 400 9V40H0Z"/><path class="f1" d="M0 25 400 18V40H0Z"/></svg></div>
     <div class="manchette">
       <span class="etiquette">Édition du ${e.moment === "matin" ? "matin" : "soir"}</span>
-      <svg class="titre-journal" role="img" aria-label="Bat News"><use href="#titre-journal"/></svg>
-      <p class="ours"><span class="date">${dateLongue(e.date)}</span><span>${e.stats.medias_actifs} médias, ${heure(e.genere_le)}</span></p>
+      <div class="cadre-titre"><svg class="titre-journal" role="img" aria-label="Bat News"><use href="#titre-journal"/></svg></div>
+      <p class="ours"><span class="date">${dateLongue(e.date)}</span><span>${e.stats.medias_actifs} médias</span><span>${heure(e.genere_le)}</span></p>
     </div>`;
 }
 
@@ -376,7 +376,8 @@ function pageAccueil(perimetre) {
   const ids = e.tops[perimetre] || [];
   return `${teteEdition(perimetre)}
     <div class="titre-liste"><h1>Top ${ids.length || 10} ${perimetre === "france" ? "France" : "International"}</h1><span class="progression" data-ids="${ids.join(",")}">${progression(ids)}</span></div>
-    <div class="top">${listeCartes(ids, true)}</div>`;
+    <div class="top">${listeCartes(ids, true)}</div>
+    <p class="fin" aria-hidden="true"></p>`;
 }
 
 function ordreRubriques() {
@@ -496,7 +497,7 @@ function pageSujet(id, cle) {
     ${blocNotions(s)}
     ${blocFil(s)}
     <section class="bloc"><h2>Sources (${nbArticles} article${nbArticles > 1 ? "s" : ""}, ${s.nb_medias} média${s.nb_medias > 1 ? "s" : ""} sur le sujet)</h2><ul class="sources-liste">${sourcesHtml}</ul></section>
-    <p class="intro" style="font-size:.88rem">${infoIA}</p>
+    <p class="intro" style="font-size:.96rem">${infoIA}</p>
     <div class="actions-detail">
       ${signaler ? `<a class="bouton" href="${signaler}" target="_blank" rel="noopener">Signaler un biais</a>` : ""}
       ${navigator.share ? `<button class="bouton" type="button" id="partager">Partager</button>` : ""}
@@ -516,7 +517,7 @@ function graphiquePluralisme(series) {
     return `<div class="eq-ligne"><span class="eq-date">${d}</span><span class="eq-barre" role="img"
       aria-label="${d} : ${BORDS.map((b) => `${NOMS_BORDS_COURTS[b.id]} ${Math.round((100 * (p.bords[b.id] || 0)) / total)} %`).join(", ")}">${parts}</span></div>`;
   }).join("");
-  return `<p class="legende-bords" style="font-size:.85rem;flex-wrap:wrap">${BORDS.map((b) => `<span><span class="puce b-${b.id}"></span>${b.nom}</span>`).join("")}</p>
+  return `<p class="legende-bords" style="font-size:.95rem;flex-wrap:wrap">${BORDS.map((b) => `<span><span class="puce b-${b.id}"></span>${b.nom}</span>`).join("")}</p>
     <div class="equilibre">${lignes}</div>
     <p class="aide">Part des liens affichés par sensibilité, édition la plus récente en haut. Un équilibre parfait serait proche d'un tiers chacun.</p>`;
 }
@@ -536,8 +537,8 @@ function pageSources() {
     <section class="bloc"><h2>Articles collectés sur 30 heures (${total})</h2><div class="repartition">${src.orientations.map((o) => `
       <div class="ligne"><span>${esc(o.libelle)}</span><span class="jauge"><span style="width:${(100 * (rep[o.id] || 0)) / max}%"></span></span><span>${rep[o.id] || 0}</span></div>`).join("")}</div></section>
     <section class="bloc"><h2>Équilibre des liens affichés (30 dernières éditions)</h2>${graphiquePluralisme(etat.pluralisme)}
-      ${dernier?.alertes?.length ? `<p class="limites">Alerte d'équilibre : ${dernier.alertes.map(esc).join(" ; ")}</p>` : `<p class="intro" style="font-size:.88rem">Aucune alerte d'équilibre sur la dernière édition.</p>`}
-      ${dernier ? `<p class="intro" style="font-size:.88rem">Dernière édition : diversité moyenne ${Math.round(dernier.diversite_moyenne * 100)} %, sujets à couverture partielle ${Math.round(dernier.part_couverture_partielle * 100)} %, sujets avec points de vue ${Math.round(dernier.part_points_de_vue * 100)} %.</p>` : ""}
+      ${dernier?.alertes?.length ? `<p class="limites">Alerte d'équilibre : ${dernier.alertes.map(esc).join(" ; ")}</p>` : `<p class="intro" style="font-size:.96rem">Aucune alerte d'équilibre sur la dernière édition.</p>`}
+      ${dernier ? `<p class="intro" style="font-size:.96rem">Dernière édition : diversité moyenne ${Math.round(dernier.diversite_moyenne * 100)} %, sujets à couverture partielle ${Math.round(dernier.part_couverture_partielle * 100)} %, sujets avec points de vue ${Math.round(dernier.part_points_de_vue * 100)} %.</p>` : ""}
     </section>
     <section class="bloc"><h2>Catalogue</h2><div style="overflow-x:auto"><table>
       <thead><tr><th>Média</th><th>Orientation</th><th>Pays</th><th>État du flux</th></tr></thead>
