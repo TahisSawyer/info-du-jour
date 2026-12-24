@@ -766,3 +766,29 @@ def test_recoupement_recentre(etat):
     travail["sujets"][ids[3]]["resume"] = "Métros arrêtés mardi [S1]."
     r = _RedacteurRecoupements([("Dates du scrutin présidentiel avancées", "Grève des transports parisiens", "meme", "")])
     assert recoupements.verifier(travail, r, [])["fusions"] == 0
+
+
+def test_noms_propres_compares_aux_articles():
+    from infodujour.noms import Noms
+
+    arts = [{"titre": t, "chapo": c} for t, c in [
+        ("Jean-Luc Mélenchon veut limoger le gouverneur", "Le chef de La France insoumise, Jean-Luc Mélenchon, l'a annoncé mardi."),
+        ("Volodymyr Zelensky à Paris", "Le président Volodymyr Zelensky est reçu à l'Élysée."), ("Zelenskyy meets Macron", "President Volodymyr Zelenskyy said."),
+        ("Marine Le Pen et Jean-Marie Le Pen", "Selon Marine Le Pen, le procès de Jean-Marie Le Pen est une page tournée."),
+        ("Les Jeux Olympiques de Los Angeles", "Les Jeux Olympiques se préparent."), ("Le ministre répond", "Selon le ministre, la face cachée du projet de loi est connue du ministre."),
+    ] * 3]
+    noms = Noms(arts)
+
+    def sujet(resume, k=0):
+        return {"titre": "Un titre", "resume": resume, "sources": [{**arts[k], "extrait": arts[k]["chapo"]}], "statut_ia": "ia",
+                "developpement": [{"titre": "Les faits", "texte": resume}]}
+
+    s = sujet("Selon Jean-Louise Mélenchon, le gouverneur doit partir [S1].")
+    assert noms.verifier(s) and s["resume"] == "Selon Jean-Luc Mélenchon, le gouverneur doit partir [S1]."
+    assert "Jean-Luc" in s["developpement"][0]["texte"] and s["_noms_absents"] == []
+    # graphies attestées, homonymes et noms sans équivalent proche : jamais modifiés
+    for texte, k in (("Volodymyr Zelensky a parlé.", 1), ("Jean-Marie Le Pen est cité.", 3), ("Les Jeux Paralympiques approchent.", 4), ("Emmanuel Macron a répondu.", 2)):
+        s = sujet(texte, k)
+        assert noms.verifier(s) == [] and s["resume"] == texte
+    s = sujet("Gaspard Tournelle a répondu.", 0)
+    assert noms.verifier(s) == [] and s["_noms_absents"] == ["Gaspard Tournelle"]

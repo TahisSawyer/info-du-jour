@@ -78,10 +78,10 @@ function nomRubrique(id) {
 function avecRenvois(texte, sujetId, cliquable = true) {
   return esc(texte).replace(/\s*\[(\s*S\d+(?:\s*[,;]\s*S\d+)*\s*)\]/g, (_, g) => {
     const cles = g.split(/[,;]/).map((c) => c.trim());
-    return " " + cles.map((c) => cliquable
+    return "\u00a0" + cles.map((c) => cliquable
       ? `<a class="ref" href="${lienSujet(sujetId, c)}" title="Voir la source ${c}">${c}</a>`
       : `<span class="ref">${c}</span>`).join("");
-  });
+  }).replace(/« /g, "«\u00a0").replace(/(\S) ([»:;!?%€])/g, "$1\u00a0$2");  // espaces insécables
 }
 
 function correspondMotsCles(s) {
@@ -339,17 +339,29 @@ function pointsEssentiel(e, perimetre) {
   return null;
 }
 
+// la une du journal : la ville, la feuille et le titre (pages France et International)
+function laUne() {
+  const e = etat.edition;
+  return `<div class="ciel" aria-hidden="true"><svg class="ville"><use href="#ville"/></svg><svg class="ville ville-2"><use href="#ville"/></svg>
+      <svg class="feuilles" viewBox="0 0 400 40" preserveAspectRatio="none"><path class="f3" d="M0 30 400 0V40H0Z"/><path class="f2" d="M0 28 400 9V40H0Z"/><path class="f1" d="M0 25 400 18V40H0Z"/></svg></div>
+    <div class="manchette">
+      <span class="etiquette">Édition du ${e.moment === "matin" ? "matin" : "soir"}</span>
+      <div class="cadre-titre"><svg class="titre-journal" role="img" aria-label="Bat News"><use href="#titre-journal"/></svg></div>
+      <p class="ours"><span class="date">${dateLongue(e.date)}</span><span>${e.stats.medias_actifs} médias</span><span>${heure(e.genere_le)}</span></p>
+    </div>`;
+}
+
 function teteEdition(perimetre = null) {
   const e = etat.edition;
   const ess = perimetre ? pointsEssentiel(e, perimetre) : null;
   const tops = perimetre ? e.tops[perimetre] || [] : [];
   // chaque phrase renvoie à son sujet : identifiants fournis, sinon même ordre que le Top 10 (anciennes éditions)
   const ids = ess?.ids || (ess?.points?.length === Math.min(5, tops.length) ? tops.slice(0, 5) : []);
-  return `
+  return `${perimetre ? "" : `
     <div class="tete-edition">
       <span class="date">${dateLongue(e.date)}</span>
-      <span class="meta">Édition ${e.moment === "matin" ? "du matin, " : ""}de ${heure(e.genere_le)}${e.declenchement === "manuel" ? " (rafraîchie à la demande)" : ""} · ${e.stats.articles} articles de ${e.stats.medias_actifs} médias</span>
-    </div>
+      <span class="meta">Édition ${e.moment === "matin" ? "du matin, " : ""}de ${heure(e.genere_le)} · ${e.stats.articles} articles de ${e.stats.medias_actifs} médias</span>
+    </div>`}
     ${ess && ess.points?.length ? `<section class="essentiel" aria-label="L'essentiel">
       <h2>L'essentiel ${perimetre === "france" ? "en France" : "à l'international"} ${ess.statut_ia === "ia" ? "" : `<span class="badge badge-sans-ia" title="Titres des principaux sujets, sans synthèse IA">⚠ Titres seuls</span>`}</h2>
       <ul>${ess.points.map((p, k) => `<li>${ids[k] ? `<button type="button" data-aller="${esc(ids[k])}">${avecRenvois(p, "", false)}</button>` : avecRenvois(p, "", false)}</li>`).join("")}</ul>
@@ -364,7 +376,8 @@ function pageAccueil(perimetre) {
   const ids = e.tops[perimetre] || [];
   return `${teteEdition(perimetre)}
     <div class="titre-liste"><h1>Top ${ids.length || 10} ${perimetre === "france" ? "France" : "International"}</h1><span class="progression" data-ids="${ids.join(",")}">${progression(ids)}</span></div>
-    ${listeCartes(ids, true)}`;
+    <div class="top">${listeCartes(ids, true)}</div>
+    <p class="fin" aria-hidden="true"></p>`;
 }
 
 function ordreRubriques() {
@@ -398,7 +411,6 @@ function pageRubriques() {
 
 function brancherRubriques() {
   const entete = document.querySelector(".entete");
-  document.documentElement.style.setProperty("--entete-h", `${entete ? entete.offsetHeight : 0}px`);
   document.querySelectorAll(".rub-bouton").forEach((b) => b.addEventListener("click", () => {
     const section = b.closest(".rubrique");
     const ouvrir = !section.classList.contains("ouverte");
@@ -485,7 +497,7 @@ function pageSujet(id, cle) {
     ${blocNotions(s)}
     ${blocFil(s)}
     <section class="bloc"><h2>Sources (${nbArticles} article${nbArticles > 1 ? "s" : ""}, ${s.nb_medias} média${s.nb_medias > 1 ? "s" : ""} sur le sujet)</h2><ul class="sources-liste">${sourcesHtml}</ul></section>
-    <p class="intro" style="font-size:.88rem">${infoIA}</p>
+    <p class="intro" style="font-size:.96rem">${infoIA}</p>
     <div class="actions-detail">
       ${signaler ? `<a class="bouton" href="${signaler}" target="_blank" rel="noopener">Signaler un biais</a>` : ""}
       ${navigator.share ? `<button class="bouton" type="button" id="partager">Partager</button>` : ""}
@@ -505,7 +517,7 @@ function graphiquePluralisme(series) {
     return `<div class="eq-ligne"><span class="eq-date">${d}</span><span class="eq-barre" role="img"
       aria-label="${d} : ${BORDS.map((b) => `${NOMS_BORDS_COURTS[b.id]} ${Math.round((100 * (p.bords[b.id] || 0)) / total)} %`).join(", ")}">${parts}</span></div>`;
   }).join("");
-  return `<p class="legende-bords" style="font-size:.85rem;flex-wrap:wrap">${BORDS.map((b) => `<span><span class="puce b-${b.id}"></span>${b.nom}</span>`).join("")}</p>
+  return `<p class="legende-bords" style="font-size:.95rem;flex-wrap:wrap">${BORDS.map((b) => `<span><span class="puce b-${b.id}"></span>${b.nom}</span>`).join("")}</p>
     <div class="equilibre">${lignes}</div>
     <p class="aide">Part des liens affichés par sensibilité, édition la plus récente en haut. Un équilibre parfait serait proche d'un tiers chacun.</p>`;
 }
@@ -525,8 +537,8 @@ function pageSources() {
     <section class="bloc"><h2>Articles collectés sur 30 heures (${total})</h2><div class="repartition">${src.orientations.map((o) => `
       <div class="ligne"><span>${esc(o.libelle)}</span><span class="jauge"><span style="width:${(100 * (rep[o.id] || 0)) / max}%"></span></span><span>${rep[o.id] || 0}</span></div>`).join("")}</div></section>
     <section class="bloc"><h2>Équilibre des liens affichés (30 dernières éditions)</h2>${graphiquePluralisme(etat.pluralisme)}
-      ${dernier?.alertes?.length ? `<p class="limites">Alerte d'équilibre : ${dernier.alertes.map(esc).join(" ; ")}</p>` : `<p class="intro" style="font-size:.88rem">Aucune alerte d'équilibre sur la dernière édition.</p>`}
-      ${dernier ? `<p class="intro" style="font-size:.88rem">Dernière édition : diversité moyenne ${Math.round(dernier.diversite_moyenne * 100)} %, sujets à couverture partielle ${Math.round(dernier.part_couverture_partielle * 100)} %, sujets avec points de vue ${Math.round(dernier.part_points_de_vue * 100)} %.</p>` : ""}
+      ${dernier?.alertes?.length ? `<p class="limites">Alerte d'équilibre : ${dernier.alertes.map(esc).join(" ; ")}</p>` : `<p class="intro" style="font-size:.96rem">Aucune alerte d'équilibre sur la dernière édition.</p>`}
+      ${dernier ? `<p class="intro" style="font-size:.96rem">Dernière édition : diversité moyenne ${Math.round(dernier.diversite_moyenne * 100)} %, sujets à couverture partielle ${Math.round(dernier.part_couverture_partielle * 100)} %, sujets avec points de vue ${Math.round(dernier.part_points_de_vue * 100)} %.</p>` : ""}
     </section>
     <section class="bloc"><h2>Catalogue</h2><div style="overflow-x:auto"><table>
       <thead><tr><th>Média</th><th>Orientation</th><th>Pays</th><th>État du flux</th></tr></thead>
@@ -646,8 +658,8 @@ function pageReglages() {
     </fieldset>
     <fieldset><legend>Affichage</legend>
       <label><input type="radio" name="theme" value="auto" ${theme === "auto" ? "checked" : ""}> Thème automatique</label>
-      <label><input type="radio" name="theme" value="clair" ${theme === "clair" ? "checked" : ""}> Clair</label>
-      <label><input type="radio" name="theme" value="sombre" ${theme === "sombre" ? "checked" : ""}> Sombre</label>
+      <label><input type="radio" name="theme" value="clair" ${theme === "clair" ? "checked" : ""}> Clair, papier journal</label>
+      <label><input type="radio" name="theme" value="sombre" ${theme === "sombre" ? "checked" : ""}> Sombre, édition de nuit</label>
       <label for="taille">Taille du texte</label>
       <select id="taille" class="champ">${[["93.75", "Petite"], ["100", "Normale"], ["112.5", "Grande"], ["125", "Très grande"]].map(([v, n]) => `<option value="${v}" ${String(prefs.get("taille", "100")) === v ? "selected" : ""}>${n}</option>`).join("")}</select>
       <button class="bouton" type="button" id="oublier-lus" style="margin-top:8px">Effacer l'historique de lecture</button>
@@ -858,6 +870,7 @@ function restaurerPosition(m) {
   window.scrollTo(0, m.y);
 }
 
+const veilleUne = new IntersectionObserver(([x]) => document.body.classList.toggle("sur-une", x.isIntersecting), { rootMargin: "-56px 0px 0px 0px" });
 const EST_FICHIER = /^\d{4}-\d{2}-\d{2}(-matin)?$/;
 async function ouvrirEdition(fichier) {
   if (fichier === fichierDe(etat.derniere)) etat.edition = etat.derniere;
@@ -894,6 +907,13 @@ async function afficher(conserver = false) {
     archives: pageArchives, reglages: pageReglages, semaine: () => pageSemaine(semaine), ia: pageIA, plus: pagePlus,
   };
   const position = conserver ? (memoriserPosition(), memoire.get(hashAffiche)) : (!versLAvant && memoire.get(location.hash));
+  const une = $("#une");
+  const accueil = ["", "edition", "international"].includes(route) || !pages[route];
+  une.innerHTML = accueil ? laUne() : "";
+  // tant que le grand titre est à l'écran, l'en-tête s'efface pour laisser voir la ville (téléphone)
+  document.body.classList.toggle("sur-une", accueil);
+  veilleUne.disconnect();
+  if (accueil) veilleUne.observe($(".titre-journal"));
   main.innerHTML = (pages[route] || pages[""])();
   hashAffiche = location.hash;
   versLAvant = false;
@@ -958,6 +978,9 @@ async function demarrer() {
     navigator.mediaSession.metadata = new MediaMetadata({ title: `Édition du ${dateLongue(etat.edition.date)}`, artist: "Bat News",
       artwork: [{ src: "icones/icone-512.png", sizes: "512x512", type: "image/png" }] });
   }, true);
+  const mesurer = () => document.documentElement.style.setProperty("--entete-h", `${$(".entete").offsetHeight}px`);
+  mesurer();
+  window.addEventListener("resize", mesurer);
   $("#btn-rafraichir").addEventListener("click", demanderRafraichissement);
   await afficher();
   document.querySelector(".marque").addEventListener("click", () => { etat.edition = etat.derniere; });
