@@ -12,6 +12,7 @@ from . import encyclo, extraction, recoupements, stockage, suivi
 from .classement import (construire_sujets, fenetre_articles, infos_source, selectionner, sources_du_sujet)
 from .config import BORD, ORIENTATIONS, LIBELLES_ORIENTATION, reglages, rubriques, sources
 from .ia import CHAMPS_IA, MOTIFS, VERSION_CONSIGNE, Redacteur
+from .noms import Noms, verifier_sujets
 from .regroupement import diviser, marquer_reprises, proches, regrouper
 from .temps import _hhmm, heure_paris
 from .vecteurs import vectoriser
@@ -333,6 +334,9 @@ def rediger() -> dict:
     sujets, sel = travail["sujets"], travail["selection"]
     ordre, ids_tops = sel["priorite"], sel["tops"]["france"] + sel["tops"]["international"]
     restants = [sujets[s["id"]] for s in restants if s["id"] in sujets]
+    # noms propres comparés à ceux des articles, avant la relecture (qui vérifie ceux qui restent inconnus)
+    noms = _noms_des_articles()
+    controle_noms = verifier_sujets([sujets[i] for i in ordre], noms) if noms else {}
     # relecture des Tops nouvellement rédigés par un second modèle, s'il reste du temps
     relus = 0
     if cfg["ia"].get("relecture", True) and redacteur.fournisseurs and redacteur._temps_restant() > 150:
@@ -347,6 +351,8 @@ def rediger() -> dict:
                 s.pop("reutilise", None)
         redacteur.echeance = marge
         encyclo.retirer_inutilisees(neufs)  # une correction peut ne plus citer une fiche
+        if noms:
+            controle_noms["noms_corriges"] += verifier_sujets(neufs, noms)["noms_corriges"]
     try:
         encyclo.completer([sujets[i] for i in ordre if sujets[i].get("statut_ia") == "ia"])
     except Exception as exc:  # enrichissement facultatif
@@ -363,6 +369,10 @@ def rediger() -> dict:
     if travail["mode"] != "preparation":
         travail["essentiel"] = {p: _essentiel(redacteur, [sujets[i] for i in sel["tops"][p][:5]])
                                 for p in ("france", "international")}
+        if noms:
+            for p, ess in travail["essentiel"].items():
+                corpus = noms.corpus([sujets[i] for i in sel["tops"][p][:5]])
+                ess["points"] = [noms.corriger(x, corpus) for x in ess["points"]]
         if travail.get("moment") == "soir" and heure_paris().weekday() == 6 and redacteur.fournisseurs:
             from . import semaine
 
@@ -370,13 +380,21 @@ def rediger() -> dict:
                 semaine.generer(redacteur)
             except Exception as exc:  # contenu bonus : jamais bloquant
                 log.warning("Récapitulatif de la semaine ignoré : %s", exc)
-    travail["ia_bilan"] = {**redacteur.bilan, "reutilises": reutilises, "relus": relus, **doublons,
+    travail["ia_bilan"] = {**redacteur.bilan, "reutilises": reutilises, "relus": relus, **doublons, **controle_noms,
                            "rediges": sum(1 for i in ordre if sujets[i].get("statut_ia") == "ia")}
     redacteur.terminer()
     stockage.ecrire_json(TRAVAIL, travail, compact=True)
     stockage.journaliser({"etape": f"redaction-{travail['mode']}", **travail["ia_bilan"],
                           "sans_ia": len(restants)})
     return travail
+
+
+def _noms_des_articles() -> Noms | None:
+    try:
+        return Noms(stockage.charger_articles().values())
+    except Exception as exc:  # contrôle facultatif : jamais bloquant
+        log.warning("Contrôle des noms ignoré : %s", exc)
+        return None
 
 
 def _seconde_passe(redacteur, restants: list[dict], ids_tops) -> list[dict]:
@@ -596,6 +614,9 @@ def rattraper(force: bool = False) -> bool:
     if dernier_passage:  # dernier essai de la soirée : plutôt un résumé IA de l'après-midi qu'aucun
         cache = stockage.lire_json("cache_resumes.json", [])
         restants = [s for s in restants if not _reutiliser_approche(s, cache)]
+    noms = _noms_des_articles()
+    if noms:
+        verifier_sujets(cibles, noms)
     try:
         encyclo.completer([s for s in cibles if s.get("statut_ia") == "ia"])
     except Exception as exc:  # enrichissement facultatif

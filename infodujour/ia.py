@@ -128,6 +128,8 @@ sujet, compare la synthèse aux extraits des sources. Signale uniquement les pro
 - "fait" : une affirmation, un chiffre ou un nom absent des extraits ou contredit par eux ;
 - "neutralite" : une formulation qui prend parti, un jugement de valeur non attribué à son auteur ;
 - "desequilibre" : un point de vue présenté nettement plus favorablement ou plus longuement que l'autre.
+"noms_absents" liste les noms qu'un contrôle automatique n'a trouvés dans aucun article : vérifie-les en priorité (personne
+inexistante, nom déformé). Un prénom exact ajouté à une personnalité connue n'est pas un problème.
 Ne signale ni le style, ni une omission, ni une reformulation fidèle. En cas de doute, ne signale rien.
 Réponds uniquement avec un objet JSON contenant tous les identifiants :
 {"T1": {"problemes": []}, "T2": {"problemes": [{"type": "fait", "passage": "...", "explication": "..."}]}}"""
@@ -888,6 +890,8 @@ class Redacteur:
                     "extraits": [{x: e[x] for x in ("cle", "media", "type", "titre", "texte")} for e in entree_ia(s, "x")["sources"]],
                     "synthese": {"titre": s["titre"], "resume": s["resume"], "developpement": s.get("developpement", []),
                                  "points_de_vue": s.get("points_de_vue", [])}}
+                if s.get("_noms_absents"):
+                    entree[f"T{k}"]["noms_absents"] = s["_noms_absents"][:8]
             reponse, modele = self._identifiants("relecture", CONSIGNE_RELECTURE, json.dumps(entree, ensure_ascii=False), "T")
             self.exclus = set()
             for k, s in enumerate(lot, 1):
