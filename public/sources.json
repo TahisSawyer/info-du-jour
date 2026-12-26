@@ -1,0 +1,1710 @@
+{
+ "genere_le": "2026-12-26T09:10:23Z",
+ "orientations": [
+  {
+   "id": "gauche",
+   "libelle": "Gauche"
+  },
+  {
+   "id": "centre-gauche",
+   "libelle": "Centre-gauche"
+  },
+  {
+   "id": "centre",
+   "libelle": "Centre"
+  },
+  {
+   "id": "centre-droit",
+   "libelle": "Centre-droit"
+  },
+  {
+   "id": "droite",
+   "libelle": "Droite"
+  },
+  {
+   "id": "non-partisan",
+   "libelle": "Non partisan"
+  },
+  {
+   "id": "autre",
+   "libelle": "Autre regard"
+  }
+ ],
+ "rubriques": [
+  {
+   "id": "politique",
+   "nom": "Politique"
+  },
+  {
+   "id": "economie",
+   "nom": "Économie & Finance"
+  },
+  {
+   "id": "technologie",
+   "nom": "Technologie"
+  },
+  {
+   "id": "sciences-environnement",
+   "nom": "Sciences & Environnement"
+  },
+  {
+   "id": "sante",
+   "nom": "Santé"
+  },
+  {
+   "id": "culture",
+   "nom": "Culture"
+  },
+  {
+   "id": "sport",
+   "nom": "Sport"
+  },
+  {
+   "id": "societe",
+   "nom": "Société"
+  }
+ ],
+ "catalogue": [
+  {
+   "id": "franceinfo",
+   "nom": "Franceinfo",
+   "pays": "FR",
+   "region": "france",
+   "nature": "service-public",
+   "orientation": "gauche",
+   "orientation_libelle": "Gauche",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.francetvinfo.fr/titres.rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "france24",
+   "nom": "France 24",
+   "pays": "FR",
+   "region": "france",
+   "nature": "service-public",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.france24.com/fr/rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "rfi",
+   "nom": "RFI",
+   "pays": "FR",
+   "region": "france",
+   "nature": "service-public",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.rfi.fr/fr/rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "20minutes",
+   "nom": "20 Minutes",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.20minutes.fr/feeds/rss-une.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "ouestfrance",
+   "nom": "Ouest-France",
+   "pays": "FR",
+   "region": "france",
+   "nature": "regional",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.ouest-france.fr/rss/une",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lacroix",
+   "nom": "La Croix",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.la-croix.com/RSS/UNIVERS",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lexpress",
+   "nom": "L'Express",
+   "pays": "FR",
+   "region": "france",
+   "nature": "magazine",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.lexpress.fr/arc/outboundfeeds/rss/alaune.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "leparisien",
+   "nom": "Le Parisien",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": false,
+   "actif": true,
+   "flux": "https://feeds.leparisien.fr/leparisien/rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "bfmtv",
+   "nom": "BFMTV",
+   "pays": "FR",
+   "region": "france",
+   "nature": "radio-tv",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.bfmtv.com/rss/news-24-7/",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "marianne",
+   "nom": "Marianne",
+   "pays": "FR",
+   "region": "france",
+   "nature": "magazine",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": true,
+   "actif": false,
+   "flux": "https://www.marianne.net/rss.xml",
+   "dernier_succes": null,
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lemonde",
+   "nom": "Le Monde",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.lemonde.fr/rss/une.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lobs",
+   "nom": "L'Obs",
+   "pays": "FR",
+   "region": "france",
+   "nature": "magazine",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.nouvelobs.com/a-la-une/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "liberation",
+   "nom": "Libération",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "gauche",
+   "orientation_libelle": "Gauche",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.liberation.fr/arc/outboundfeeds/rss-all/collection/accueil-une/?outputType=xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "humanite",
+   "nom": "L'Humanité",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "gauche",
+   "orientation_libelle": "Gauche",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.humanite.fr/feed",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "mediapart",
+   "nom": "Mediapart",
+   "pays": "FR",
+   "region": "france",
+   "nature": "independant",
+   "orientation": "gauche",
+   "orientation_libelle": "Gauche",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.mediapart.fr/articles/feed",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "reporterre",
+   "nom": "Reporterre",
+   "pays": "FR",
+   "region": "france",
+   "nature": "independant",
+   "orientation": "gauche",
+   "orientation_libelle": "Gauche",
+   "payant": false,
+   "actif": true,
+   "flux": "https://reporterre.net/spip.php?page=backend",
+   "dernier_succes": "2026-12-21T14:49:35Z",
+   "echecs": 25,
+   "erreur": "HTTP 403",
+   "alerte": true
+  },
+  {
+   "id": "altereco",
+   "nom": "Alternatives Économiques",
+   "pays": "FR",
+   "region": "france",
+   "nature": "economique",
+   "orientation": "gauche",
+   "orientation_libelle": "Gauche",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.alternatives-economiques.fr/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lepoint",
+   "nom": "Le Point",
+   "pays": "FR",
+   "region": "france",
+   "nature": "magazine",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": true,
+   "actif": false,
+   "flux": "https://www.lepoint.fr/24h-infos/rss.xml",
+   "dernier_succes": null,
+   "echecs": 1,
+   "erreur": "HTTP 403",
+   "alerte": false
+  },
+  {
+   "id": "lopinion",
+   "nom": "L'Opinion",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.lopinion.fr/index.rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lesechos",
+   "nom": "Les Échos",
+   "pays": "FR",
+   "region": "france",
+   "nature": "economique",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": true,
+   "actif": false,
+   "flux": "https://services.lesechos.fr/rss/les-echos-economie.xml",
+   "dernier_succes": null,
+   "echecs": 395,
+   "erreur": "HTTP 403",
+   "alerte": true
+  },
+  {
+   "id": "latribune",
+   "nom": "La Tribune",
+   "pays": "FR",
+   "region": "france",
+   "nature": "economique",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.latribune.fr/feed.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lefigaro",
+   "nom": "Le Figaro",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "droite",
+   "orientation_libelle": "Droite",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.lefigaro.fr/rss/figaro_actualites.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lejdd",
+   "nom": "Le JDD",
+   "pays": "FR",
+   "region": "france",
+   "nature": "generaliste",
+   "orientation": "droite",
+   "orientation_libelle": "Droite",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.lejdd.fr/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "valeurs",
+   "nom": "Valeurs actuelles",
+   "pays": "FR",
+   "region": "france",
+   "nature": "magazine",
+   "orientation": "droite",
+   "orientation_libelle": "Droite",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.valeursactuelles.com/feed",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "europe1",
+   "nom": "Europe 1",
+   "pays": "FR",
+   "region": "france",
+   "nature": "radio-tv",
+   "orientation": "droite",
+   "orientation_libelle": "Droite",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.europe1.fr/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "cnews",
+   "nom": "CNews",
+   "pays": "FR",
+   "region": "france",
+   "nature": "radio-tv",
+   "orientation": "droite",
+   "orientation_libelle": "Droite",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.cnews.fr/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "causeur",
+   "nom": "Causeur",
+   "pays": "FR",
+   "region": "france",
+   "nature": "magazine",
+   "orientation": "droite",
+   "orientation_libelle": "Droite",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.causeur.fr/feed",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "theconversation",
+   "nom": "The Conversation",
+   "pays": "FR",
+   "region": "france",
+   "nature": "universitaire",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://theconversation.com/fr/articles.atom",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lcp",
+   "nom": "LCP - Assemblée nationale",
+   "pays": "FR",
+   "region": "france",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://lcp.fr/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "publicsenat",
+   "nom": "Public Sénat",
+   "pays": "FR",
+   "region": "france",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.publicsenat.fr/feed",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "touteleurope",
+   "nom": "Toute l'Europe",
+   "pays": "FR",
+   "region": "europe",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.touteleurope.eu/feed/",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "insee",
+   "nom": "Insee",
+   "pays": "FR",
+   "region": "france",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.insee.fr/fr/flux/1",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "drees",
+   "nom": "DREES (statistiques santé et social)",
+   "pays": "FR",
+   "region": "france",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://drees.solidarites-sante.gouv.fr/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "cnil",
+   "nom": "CNIL",
+   "pays": "FR",
+   "region": "france",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.cnil.fr/fr/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "cnrs",
+   "nom": "CNRS Le Journal",
+   "pays": "FR",
+   "region": "france",
+   "nature": "universitaire",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://lejournal.cnrs.fr/rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "bce",
+   "nom": "Banque centrale européenne",
+   "pays": "EU",
+   "region": "europe",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.ecb.europa.eu/rss/press.html",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "nasa",
+   "nom": "NASA",
+   "pays": "US",
+   "region": "amerique-nord",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.nasa.gov/news-release/feed/",
+   "dernier_succes": "2026-12-25T17:40:26Z",
+   "echecs": 1,
+   "erreur": "HTTP 429",
+   "alerte": false
+  },
+  {
+   "id": "reliefweb",
+   "nom": "ReliefWeb (ONU)",
+   "pays": "ONU",
+   "region": "monde",
+   "nature": "institutionnel",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://reliefweb.int/updates/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "globalvoices",
+   "nom": "Global Voices",
+   "pays": "ONG",
+   "region": "monde",
+   "nature": "independant",
+   "orientation": "autre",
+   "orientation_libelle": "Autre regard",
+   "payant": false,
+   "actif": false,
+   "flux": "https://globalvoices.org/feed/",
+   "dernier_succes": null,
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "mongabay",
+   "nom": "Mongabay",
+   "pays": "US",
+   "region": "monde",
+   "nature": "specialise",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": false,
+   "flux": "https://news.mongabay.com/feed/",
+   "dernier_succes": null,
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "carbonbrief",
+   "nom": "Carbon Brief",
+   "pays": "GB",
+   "region": "europe",
+   "nature": "specialise",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": false,
+   "flux": "https://www.carbonbrief.org/feed/",
+   "dernier_succes": null,
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "propublica",
+   "nom": "ProPublica",
+   "pays": "US",
+   "region": "amerique-nord",
+   "nature": "independant",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": false,
+   "actif": false,
+   "flux": "https://www.propublica.org/feeds/propublica/main",
+   "dernier_succes": null,
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "vert",
+   "nom": "Vert",
+   "pays": "FR",
+   "region": "france",
+   "nature": "independant",
+   "orientation": "gauche",
+   "orientation_libelle": "Gauche",
+   "payant": false,
+   "actif": false,
+   "flux": "https://vert.eco/feed",
+   "dernier_succes": null,
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "contrepoints",
+   "nom": "Contrepoints",
+   "pays": "FR",
+   "region": "france",
+   "nature": "independant",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": false,
+   "actif": false,
+   "flux": "https://www.contrepoints.org/feed/",
+   "dernier_succes": null,
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lequipe",
+   "nom": "L'Équipe",
+   "pays": "FR",
+   "region": "france",
+   "nature": "specialise",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://dwh.lequipe.fr/api/edito/rss?path=/",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "numerama",
+   "nom": "Numerama",
+   "pays": "FR",
+   "region": "france",
+   "nature": "specialise",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.numerama.com/feed/",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "sciencesetavenir",
+   "nom": "Sciences et Avenir",
+   "pays": "FR",
+   "region": "france",
+   "nature": "specialise",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.sciencesetavenir.fr/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "bbc",
+   "nom": "BBC News",
+   "pays": "GB",
+   "region": "europe",
+   "nature": "service-public",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://feeds.bbci.co.uk/news/world/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "dw",
+   "nom": "Deutsche Welle",
+   "pays": "DE",
+   "region": "europe",
+   "nature": "service-public",
+   "orientation": "non-partisan",
+   "orientation_libelle": "Non partisan",
+   "payant": false,
+   "actif": true,
+   "flux": "https://rss.dw.com/rdf/rss-en-all",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "euronews",
+   "nom": "Euronews",
+   "pays": "EU",
+   "region": "europe",
+   "nature": "radio-tv",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": false,
+   "actif": true,
+   "flux": "https://fr.euronews.com/rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "politico",
+   "nom": "Politico Europe",
+   "pays": "EU",
+   "region": "europe",
+   "nature": "generaliste",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.politico.eu/feed/",
+   "dernier_succes": "2026-12-23T07:44:23Z",
+   "echecs": 18,
+   "erreur": "HTTP 403",
+   "alerte": true
+  },
+  {
+   "id": "letemps",
+   "nom": "Le Temps",
+   "pays": "CH",
+   "region": "europe",
+   "nature": "generaliste",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.letemps.ch/articles.rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lesoir",
+   "nom": "Le Soir",
+   "pays": "BE",
+   "region": "europe",
+   "nature": "generaliste",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": true,
+   "actif": false,
+   "flux": "https://www.lesoir.be/rss2/2/cible_principale",
+   "dernier_succes": null,
+   "echecs": 395,
+   "erreur": "HTTP 403",
+   "alerte": true
+  },
+  {
+   "id": "lalibre",
+   "nom": "La Libre Belgique",
+   "pays": "BE",
+   "region": "europe",
+   "nature": "generaliste",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.lalibre.be/arc/outboundfeeds/rss/?outputType=xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "guardian",
+   "nom": "The Guardian",
+   "pays": "GB",
+   "region": "europe",
+   "nature": "generaliste",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.theguardian.com/world/rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "nyt",
+   "nom": "The New York Times",
+   "pays": "US",
+   "region": "amerique-nord",
+   "nature": "generaliste",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": true,
+   "actif": true,
+   "flux": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "elpais",
+   "nom": "El País",
+   "pays": "ES",
+   "region": "europe",
+   "nature": "generaliste",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": false,
+   "actif": true,
+   "flux": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "spiegel",
+   "nom": "Der Spiegel International",
+   "pays": "DE",
+   "region": "europe",
+   "nature": "magazine",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.spiegel.de/international/index.rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "ft",
+   "nom": "Financial Times",
+   "pays": "GB",
+   "region": "europe",
+   "nature": "economique",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.ft.com/world?format=rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "economist",
+   "nom": "The Economist",
+   "pays": "GB",
+   "region": "europe",
+   "nature": "magazine",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.economist.com/latest/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "wsj",
+   "nom": "The Wall Street Journal",
+   "pays": "US",
+   "region": "amerique-nord",
+   "nature": "economique",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": true,
+   "actif": true,
+   "flux": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "telegraph",
+   "nom": "The Telegraph",
+   "pays": "GB",
+   "region": "europe",
+   "nature": "generaliste",
+   "orientation": "droite",
+   "orientation_libelle": "Droite",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.telegraph.co.uk/rss.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "foxnews",
+   "nom": "Fox News",
+   "pays": "US",
+   "region": "amerique-nord",
+   "nature": "radio-tv",
+   "orientation": "droite",
+   "orientation_libelle": "Droite",
+   "payant": false,
+   "actif": true,
+   "flux": "https://moxie.foxnews.com/google-publisher/world.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "aljazeera",
+   "nom": "Al Jazeera English",
+   "pays": "QA",
+   "region": "moyen-orient",
+   "nature": "radio-tv",
+   "orientation": "autre",
+   "orientation_libelle": "Autre regard",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.aljazeera.com/xml/rss/all.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "jpost",
+   "nom": "The Jerusalem Post",
+   "pays": "IL",
+   "region": "moyen-orient",
+   "nature": "generaliste",
+   "orientation": "centre-droit",
+   "orientation_libelle": "Centre-droit",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.jpost.com/rss/rssfeedsfrontpage.aspx",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "jeuneafrique",
+   "nom": "Jeune Afrique",
+   "pays": "FR",
+   "region": "afrique",
+   "nature": "magazine",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.jeuneafrique.com/feed/",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "lemondeafrique",
+   "nom": "Le Monde Afrique",
+   "pays": "FR",
+   "region": "afrique",
+   "nature": "generaliste",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": true,
+   "actif": true,
+   "flux": "https://www.lemonde.fr/afrique/rss_full.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "scmp",
+   "nom": "South China Morning Post",
+   "pays": "HK",
+   "region": "asie",
+   "nature": "generaliste",
+   "orientation": "autre",
+   "orientation_libelle": "Autre regard",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.scmp.com/rss/91/feed",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "thehindu",
+   "nom": "The Hindu",
+   "pays": "IN",
+   "region": "asie",
+   "nature": "generaliste",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": false,
+   "actif": true,
+   "flux": "https://www.thehindu.com/news/international/feeder/default.rss",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "elpaisamerica",
+   "nom": "El País América",
+   "pays": "ES",
+   "region": "amerique-latine",
+   "nature": "generaliste",
+   "orientation": "centre-gauche",
+   "orientation_libelle": "Centre-gauche",
+   "payant": false,
+   "actif": true,
+   "flux": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/america/portada",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  },
+  {
+   "id": "folha",
+   "nom": "Folha de S.Paulo",
+   "pays": "BR",
+   "region": "amerique-latine",
+   "nature": "generaliste",
+   "orientation": "centre",
+   "orientation_libelle": "Centre",
+   "payant": false,
+   "actif": true,
+   "flux": "https://feeds.folha.uol.com.br/mundo/rss091.xml",
+   "dernier_succes": "2026-12-26T09:00:29Z",
+   "echecs": 0,
+   "erreur": null,
+   "alerte": false
+  }
+ ],
+ "repartition_articles": {
+  "gauche": 117,
+  "centre-gauche": 225,
+  "centre": 442,
+  "centre-droit": 143,
+  "droite": 190,
+  "non-partisan": 237,
+  "autre": 131
+ },
+ "journal": [
+  {
+   "le": "2026-12-26T09:10:21Z",
+   "etape": "redaction-edition",
+   "appels": 37,
+   "rejets": 0,
+   "fournisseurs": {
+    "Gemini": 37
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 9,
+    "gemini-3.6-flash": 5,
+    "gemini-3.5-flash-lite": 9
+   },
+   "erreurs": {
+    "Gemini sans réponse": 7,
+    "Gemini HTTP 503": 6,
+    "Gemini réponse illisible": 1
+   },
+   "reutilises": 3,
+   "relus": 8,
+   "fusions": 0,
+   "recentres": 0,
+   "noms_corriges": 0,
+   "noms_absents": 3,
+   "rediges": 37,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-26T09:00:29Z",
+   "etape": "collecte",
+   "articles_ajoutes": 508,
+   "articles_connus": 5598,
+   "flux_en_echec": [
+    "nasa",
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-25T17:52:25Z",
+   "etape": "publication",
+   "edition": "2026-12-25T1852",
+   "statut_ia": "complet",
+   "ia": 60,
+   "total": 60
+  },
+  {
+   "le": "2026-12-25T17:52:23Z",
+   "etape": "redaction-edition",
+   "appels": 50,
+   "rejets": 0,
+   "fournisseurs": {
+    "Gemini": 50
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 12,
+    "gemini-3.5-flash": 5,
+    "gemini-3.6-flash": 6,
+    "gemini-4-hydrogen": 1,
+    "gemini-3.5-flash-lite": 11
+   },
+   "erreurs": {
+    "Gemini sans réponse": 5,
+    "Gemini HTTP 503": 7,
+    "Gemini réponse illisible": 3,
+    "sujets oubliés par l'IA": 1
+   },
+   "reutilises": 17,
+   "relus": 16,
+   "fusions": 0,
+   "recentres": 1,
+   "noms_corriges": 0,
+   "noms_absents": 1,
+   "rediges": 60,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-25T17:40:27Z",
+   "etape": "collecte",
+   "articles_ajoutes": 493,
+   "articles_connus": 5795,
+   "flux_en_echec": [
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-25T11:12:08Z",
+   "etape": "redaction-preparation",
+   "appels": 38,
+   "rejets": 0,
+   "fournisseurs": {
+    "Gemini": 38
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 8,
+    "gemini-4-hydrogen": 11,
+    "gemini-3.5-flash-lite": 14
+   },
+   "erreurs": {
+    "Gemini HTTP 503": 3,
+    "Gemini sans réponse": 2
+   },
+   "reutilises": 13,
+   "relus": 17,
+   "fusions": 1,
+   "recentres": 2,
+   "noms_corriges": 0,
+   "noms_absents": 1,
+   "rediges": 60,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-25T11:02:51Z",
+   "etape": "collecte",
+   "articles_ajoutes": 584,
+   "articles_connus": 6070,
+   "flux_en_echec": [
+    "politico",
+    "reliefweb",
+    "reporterre",
+    "scmp",
+    "touteleurope"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-24T19:52:31Z",
+   "etape": "publication",
+   "edition": "2026-12-24T2052",
+   "statut_ia": "complet",
+   "ia": 62,
+   "total": 62
+  },
+  {
+   "le": "2026-12-24T19:52:29Z",
+   "etape": "redaction-edition",
+   "appels": 44,
+   "rejets": 3,
+   "fournisseurs": {
+    "Gemini": 44
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 10,
+    "gemini-3.7-flash": 2,
+    "gemini-3.5-flash-lite": 24
+   },
+   "erreurs": {
+    "Gemini HTTP 503": 1,
+    "Gemini sans réponse": 4,
+    "Gemini HTTP 429": 2,
+    "Gemini réponse illisible": 1
+   },
+   "reutilises": 27,
+   "relus": 15,
+   "fusions": 1,
+   "recentres": 4,
+   "noms_corriges": 1,
+   "noms_absents": 0,
+   "rediges": 62,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-24T19:42:34Z",
+   "etape": "collecte",
+   "articles_ajoutes": 228,
+   "articles_connus": 5700,
+   "flux_en_echec": [
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-24T16:51:14Z",
+   "etape": "publication",
+   "edition": "2026-12-24T1751",
+   "statut_ia": "complet",
+   "ia": 62,
+   "total": 62
+  },
+  {
+   "le": "2026-12-24T16:51:13Z",
+   "etape": "redaction-edition",
+   "appels": 48,
+   "rejets": 5,
+   "fournisseurs": {
+    "Gemini": 48
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 17,
+    "gemini-4-hydrogen": 4,
+    "gemini-3.5-flash": 6,
+    "gemini-3.5-flash-lite": 6
+   },
+   "erreurs": {
+    "Gemini sans réponse": 8,
+    "Gemini HTTP 503": 7
+   },
+   "reutilises": 26,
+   "relus": 13,
+   "fusions": 0,
+   "recentres": 1,
+   "noms_corriges": 0,
+   "noms_absents": 2,
+   "rediges": 62,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-24T16:38:05Z",
+   "etape": "collecte",
+   "articles_ajoutes": 330,
+   "articles_connus": 5828,
+   "flux_en_echec": [
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-24T13:57:55Z",
+   "etape": "redaction-preparation",
+   "appels": 55,
+   "rejets": 0,
+   "fournisseurs": {
+    "Gemini": 55
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 7,
+    "gemini-4-hydrogen": 2,
+    "gemini-3.5-flash": 5,
+    "gemini-3.6-flash": 3,
+    "gemini-3.5-flash-lite": 17
+   },
+   "erreurs": {
+    "Gemini sans réponse": 7,
+    "Gemini HTTP 503": 14
+   },
+   "reutilises": 5,
+   "relus": 19,
+   "fusions": 0,
+   "recentres": 0,
+   "rediges": 63,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-24T13:42:26Z",
+   "etape": "collecte",
+   "articles_ajoutes": 738,
+   "articles_connus": 6348,
+   "flux_en_echec": [
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-24T06:04:34Z",
+   "etape": "redaction-preparation",
+   "appels": 32,
+   "rejets": 1,
+   "fournisseurs": {
+    "Gemini": 28,
+    "OpenRouter": 4
+   },
+   "erreurs": {
+    "Gemini sans réponse": 1,
+    "Gemini HTTP 503": 3,
+    "OpenRouter HTTP 404": 1,
+    "OpenRouter HTTP 429": 2,
+    "OpenRouter sans réponse": 1
+   },
+   "modeles": {
+    "gemini-3.5-flash-lite": 18,
+    "gemini-3.1-flash-lite": 6
+   },
+   "reutilises": 5,
+   "relus": 10,
+   "fusions": 0,
+   "recentres": 2,
+   "rediges": 35,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-24T05:56:20Z",
+   "etape": "collecte",
+   "articles_ajoutes": 441,
+   "articles_connus": 5968,
+   "flux_en_echec": [
+    "nasa",
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-23T19:40:02Z",
+   "etape": "collecte",
+   "articles_ajoutes": 226,
+   "articles_connus": 5676,
+   "flux_en_echec": [
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-23T17:34:02Z",
+   "etape": "publication",
+   "edition": "2026-12-23T1834",
+   "statut_ia": "complet",
+   "ia": 61,
+   "total": 61
+  },
+  {
+   "le": "2026-12-23T17:34:01Z",
+   "etape": "redaction-edition",
+   "appels": 21,
+   "rejets": 1,
+   "fournisseurs": {
+    "Gemini": 21
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 11,
+    "gemini-3.5-flash-lite": 6
+   },
+   "erreurs": {
+    "Gemini HTTP 503": 3,
+    "Gemini sans réponse": 1
+   },
+   "reutilises": 48,
+   "relus": 4,
+   "fusions": 0,
+   "recentres": 3,
+   "rediges": 61,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-23T17:29:14Z",
+   "etape": "collecte",
+   "articles_ajoutes": 79,
+   "articles_connus": 5500,
+   "flux_en_echec": [
+    "france24",
+    "franceinfo",
+    "ouestfrance",
+    "politico",
+    "reliefweb",
+    "reporterre",
+    "rfi",
+    "touteleurope"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-23T17:11:59Z",
+   "etape": "publication",
+   "edition": "2026-12-23T1811",
+   "statut_ia": "complet",
+   "ia": 60,
+   "total": 60
+  },
+  {
+   "le": "2026-12-23T17:11:57Z",
+   "etape": "redaction-edition",
+   "appels": 30,
+   "rejets": 2,
+   "fournisseurs": {
+    "Gemini": 29,
+    "OpenRouter": 1
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 6,
+    "gemini-3.5-flash-lite": 13
+   },
+   "erreurs": {
+    "Gemini HTTP 503": 9,
+    "Gemini sans réponse": 1,
+    "OpenRouter sans réponse": 1,
+    "sujets oubliés par l'IA": 1
+   },
+   "reutilises": 45,
+   "relus": 12,
+   "rediges": 60,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-23T17:02:30Z",
+   "etape": "collecte",
+   "articles_ajoutes": 171,
+   "articles_connus": 5523,
+   "flux_en_echec": [
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-23T16:01:52Z",
+   "etape": "redaction-preparation",
+   "appels": 28,
+   "rejets": 0,
+   "fournisseurs": {
+    "Gemini": 28
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 14,
+    "gemini-3.5-flash-lite": 5
+   },
+   "erreurs": {
+    "Gemini HTTP 503": 8,
+    "Gemini sans réponse": 1
+   },
+   "reutilises": 37,
+   "relus": 11,
+   "rediges": 61,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-23T15:55:28Z",
+   "etape": "collecte",
+   "articles_ajoutes": 39,
+   "articles_connus": 5368,
+   "flux_en_echec": [
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-23T15:53:33Z",
+   "etape": "redaction-preparation",
+   "appels": 18,
+   "rejets": 0,
+   "fournisseurs": {
+    "Gemini": 17,
+    "OpenRouter": 1
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 9
+   },
+   "erreurs": {
+    "Gemini HTTP 503": 5,
+    "Gemini sans réponse": 3,
+    "OpenRouter sans réponse": 1
+   },
+   "reutilises": 42,
+   "relus": 0,
+   "rediges": 61,
+   "sans_ia": 0
+  },
+  {
+   "le": "2026-12-23T15:41:02Z",
+   "etape": "collecte",
+   "articles_ajoutes": 232,
+   "articles_connus": 5451,
+   "flux_en_echec": [
+    "drees",
+    "politico",
+    "reporterre"
+   ],
+   "via_api": 0
+  },
+  {
+   "le": "2026-12-23T14:23:38Z",
+   "etape": "publication",
+   "edition": "2026-12-23T1523",
+   "statut_ia": "complet",
+   "ia": 60,
+   "total": 60
+  },
+  {
+   "le": "2026-12-23T14:23:36Z",
+   "etape": "redaction-edition",
+   "appels": 13,
+   "rejets": 0,
+   "fournisseurs": {
+    "Gemini": 13
+   },
+   "erreurs": {
+    "Gemini HTTP 429": 1,
+    "Gemini HTTP 503": 3
+   },
+   "modeles": {
+    "gemini-3.1-flash-lite": 5,
+    "gemini-3.5-flash-lite": 4
+   },
+   "reutilises": 51,
+   "relus": 4,
+   "rediges": 60,
+   "sans_ia": 0
+  }
+ ]
+}
